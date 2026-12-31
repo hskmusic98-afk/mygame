@@ -1,78 +1,118 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
+<html lang="en"><head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GAME ZONE</title><link rel="manifest" href="manifest.json">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GAME ZONE</title>
+<link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#7c3aed">
 <style>
-:root{--bg:#0b1020;--panel:#151d35;--panel2:#1c2847;--accent:#7c5cff;--cyan:#35d6ed;--text:#f5f7ff;--muted:#aab5d1}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#202b55 0,#0b1020 55%);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
-header{padding:25px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff18}
-.logo{font-size:26px;font-weight:900;letter-spacing:1px}.logo span{color:var(--cyan)}
-.pill{border:1px solid #ffffff30;padding:9px 14px;border-radius:30px;color:var(--muted);font-size:13px}
-main{max-width:1100px;margin:auto;padding:34px 22px 60px}
-.hero{padding:35px;border-radius:24px;background:linear-gradient(120deg,#34236d,#153b5d);box-shadow:0 20px 60px #0005}
-.hero h1{font-size:clamp(32px,6vw,54px);margin:0 0 10px}.hero p{color:#d5ddf5;max-width:620px;line-height:1.6;margin:0}
-.section-title{display:flex;align-items:end;justify-content:space-between;margin:34px 0 16px}.section-title h2{margin:0;font-size:24px}.section-title small{color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:17px}
-.card{background:var(--panel);border:1px solid #ffffff12;border-radius:18px;padding:18px;transition:.2s}
-.card:hover{transform:translateY(-3px);border-color:#7c5cff88}
-.art{height:115px;border-radius:13px;display:grid;place-items:center;font-size:52px;background:linear-gradient(135deg,#263a70,#39245d);margin-bottom:15px}
-.card h3{margin:0 0 7px}.card p{margin:0 0 15px;color:var(--muted);font-size:14px;line-height:1.45}
-button{border:0;border-radius:10px;background:var(--accent);color:white;padding:11px 16px;font-weight:700;cursor:pointer}
-button:hover{filter:brightness(1.12)}button.secondary{background:#2b385d}
-.game-panel{margin-top:24px;background:var(--panel);border:1px solid #ffffff18;border-radius:20px;padding:22px;min-height:170px}
-.game-panel h2{margin-top:0}.muted{color:var(--muted)}.game-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-#gameArea{margin-top:14px;padding:16px;border-radius:13px;background:var(--panel2);min-height:75px}
-#target{width:68px;height:68px;border-radius:50%;background:var(--cyan);display:none;box-shadow:0 0 25px #35d6ed88}
-input{background:#0d1530;border:1px solid #ffffff30;color:white;padding:11px;border-radius:9px;width:130px}
-footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
-@media(max-width:600px){header{padding:18px 20px}.hero{padding:25px}.pill{display:none}}
-</style>
-</head>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#0b1026;color:#fff;padding:16px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:28px;font-weight:900}
+.logo span{color:#a78bfa}
+.coins{background:#1e293b;padding:10px 14px;border-radius:999px;font-weight:bold;color:#fbbf24}
+.hero{background:linear-gradient(135deg,#7c3aed,#db2777,#f59e0b);border-radius:24px;padding:22px;margin:18px 0;text-align:center}
+.hero h1{margin:0;font-size:30px}
+button{border:0;border-radius:999px;padding:13px 22px;font-weight:bold;font-size:16px;cursor:pointer}
+.white{background:#fff;color:#7c3aed}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.box{background:#151b3d;border-radius:20px;padding:18px;text-align:center}
+.box div{font-size:44px}
+h2{margin:24px 0 12px}
+.card{background:#151b3d;border-radius:24px;padding:16px;margin-bottom:16px}
+.art{height:150px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:76px}
+.a1{background:linear-gradient(135deg,#dc2626,#7c3aed)}
+.a2{background:linear-gradient(135deg,#0891b2,#2563eb)}
+.a3{background:linear-gradient(135deg,#db2777,#f59e0b)}
+.play{background:#8b5cf6;color:#fff;width:100%}
+.tag{color:#fbbf24;font-weight:bold;font-size:13px}
+#game{display:none;background:#151b3d;border-radius:24px;padding:20px;margin-top:18px;text-align:center}
+input{padding:13px;border-radius:12px;border:0;font-size:18px;width:130px;text-align:center}
+#target{width:110px;height:110px;border-radius:50%;background:#ef4444;font-size:52px;margin:18px auto;display:flex;align-items:center;justify-content:center}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mem{height:70px;font-size:32px;background:#334155;color:#fff;border-radius:14px}
+#wheel{width:190px;height:190px;border-radius:50%;margin:14px auto;display:flex;align-items:center;justify-content:center;font-size:64px;background:conic-gradient(#ef4444 0 25%,#f59e0b 0 50%,#22c55e 0 75%,#3b82f6 0);transition:transform 3s}
+</style></head>
 <body>
-<header><div class="logo">GAME <span>ZONE</span></div><div class="pill">PLAY • HAVE FUN • REPEAT</div></header>
-<main>
-<section class="hero"><h1>Your fun starts here.</h1><p>Welcome to Game Zone — a small arcade of quick, free browser games. Pick a game, challenge yourself, and try to beat your best score.</p></section>
-<div class="section-title"><h2>Choose a game</h2><small>3 games available</small></div>
-<section class="grid">
-<article class="card"><div class="art">🎯</div><h3>Quick Click</h3><p>Tap the glowing target as many times as you can in 10 seconds.</p><button onclick="showGame('click')">Play now</button></article>
-<article class="card"><div class="art">🔢</div><h3>Number Guess</h3><p>Find the secret number between 1 and 20 with helpful hints.</p><button onclick="showGame('guess')">Play now</button></article>
-<article class="card"><div class="art">🧠</div><h3>Memory Match</h3><p>Flip the cards and find all matching pairs.</p><button onclick="showGame('memory')">Play now</button></article>
-</section>
-<section class="game-panel" id="gamePanel"><h2>Ready to play?</h2><p class="muted">Choose any game above. Your games run right here in your browser.</p><div id="gameArea">🎮 Select a game to begin.</div></section>
-</main>
-<footer>GAME ZONE · A fun little browser arcade</footer>
+<div class="top"><div class="logo">🎮 GAME <span>ZONE</span></div><div class="coins">🪙 <span id="coins">0</span></div></div>
+
+<div class="hero">
+<h1>🔥 Play. Win. Earn Coins!</h1>
+<p>Roz khelo, coins jeeto, best score banao</p>
+<button class="white" onclick="daily()">🎁 Daily Reward Lo</button>
+<p id="msg"></p>
+</div>
+
+<div class="row">
+<div class="box"><div>🎡</div><h3>Spin Wheel</h3><button class="white" onclick="showSpin()">Spin Karo</button></div>
+<div class="box"><div>🏆</div><h3>Best Score</h3><p id="best">0</p></div>
+</div>
+
+<div id="game"></div>
+
+<h2>🔥 Trending Games</h2>
+
+<div class="card"><div class="art a1">🎯</div><p class="tag">🔥 TRENDING</p><h3>Quick Click</h3><p>10 seconds me target ko zyada se zyada tap karo.</p><button class="play" onclick="quick()">▶ PLAY NOW</button></div>
+
+<div class="card"><div class="art a2">🔢</div><p class="tag">⭐ POPULAR</p><h3>Number Guess</h3><p>1 se 20 ke darmiyan secret number guess karo.</p><button class="play" onclick="guessGame()">▶ PLAY NOW</button></div>
+
+<div class="card"><div class="art a3">🧠</div><p class="tag">💎 NEW</p><h3>Memory Match</h3><p>Same walay cards mila kar coins jeeto.</p><button class="play" onclick="memory()">▶ PLAY NOW</button></div>
+
 <script>
-const area=document.getElementById('gameArea'), panel=document.getElementById('gamePanel');
-let clickTimer=null, clickScore=0, secret=0, tries=0;
-function showGame(which){
- if(clickTimer){clearInterval(clickTimer);clickTimer=null}
- if(which==='click'){
-  panel.querySelector('h2').textContent='🎯 Quick Click';
-  area.innerHTML='<p>Press start, then tap the glowing circle as often as you can for 10 seconds.</p><p>Time: <b id="time">10</b>s &nbsp; Score: <b id="score">0</b></p><div id="target"></div><div class="game-actions"><button id="startClick">Start game</button></div>';
-  document.getElementById('startClick').onclick=()=>{
-   clickScore=0;let t=10;document.getElementById('score').textContent=0;document.getElementById('time').textContent=t;
-   const target=document.getElementById('target');target.style.display='block';target.onclick=()=>{clickScore++;document.getElementById('score').textContent=clickScore;target.style.marginLeft=(Math.random()*65)+'%';target.style.marginTop=(Math.random()*12)+'px'};
-   document.getElementById('startClick').disabled=true;
-   clickTimer=setInterval(()=>{t--;document.getElementById('time').textContent=t;if(t<=0){clearInterval(clickTimer);clickTimer=null;target.style.display='none';document.getElementById('startClick').disabled=false;area.insertAdjacentHTML('beforeend','<p><b>Time up!</b> Your score: '+clickScore+'</p>')}},1000)
-  };
- }else if(which==='guess'){
-  secret=Math.floor(Math.random()*20)+1;tries=0;panel.querySelector('h2').textContent='🔢 Number Guess';
-  area.innerHTML='<p>I picked a number from 1 to 20. Can you guess it?</p><input id="guessInput" type="number" min="1" max="20" placeholder="Your guess"><button id="guessBtn">Check</button><p id="guessMsg" class="muted">You have unlimited tries.</p><button class="secondary" id="newGuess">New number</button>';
-  document.getElementById('guessBtn').onclick=()=>{const v=Number(document.getElementById('guessInput').value),m=document.getElementById('guessMsg');if(v<1||v>20||!Number.isInteger(v)){m.textContent='Enter a whole number from 1 to 20.';return}tries++;m.textContent=v===secret?'🎉 Correct! You got it in '+tries+' tries.':v<secret?'Too low — try a bigger number.':'Too high — try a smaller number.'};
-  document.getElementById('newGuess').onclick=()=>showGame('guess');
- }else{
-  panel.querySelector('h2').textContent='🧠 Memory Match';
-  const symbols=['🍎','🚀','🐼','⭐','🍎','🚀','🐼','⭐'].sort(()=>Math.random()-.5);
-  let first=null,lock=false,matches=0;
-  area.innerHTML='<p>Find all four matching pairs.</p><div id="cards" style="display:grid;grid-template-columns:repeat(4,1fr);gap:9px;max-width:420px"></div><p id="memoryMsg" class="muted">Matches: 0 / 4</p><button class="secondary" id="restartMemory">Restart</button>';
-  const cards=document.getElementById('cards');
-  symbols.forEach((s,i)=>{const b=document.createElement('button');b.textContent='?';b.style.cssText='font-size:25px;padding:17px 4px;background:#35436b';b.dataset.symbol=s;b.dataset.index=i;b.onclick=()=>{if(lock||b.textContent!=='?')return;b.textContent=s;if(!first){first=b;return}if(first.dataset.symbol===b.dataset.symbol){first.disabled=true;b.disabled=true;first=null;matches++;document.getElementById('memoryMsg').textContent='Matches: '+matches+' / 4'+(matches===4?' — You won! 🎉':'')}else{lock=true;const old=first;first=null;setTimeout(()=>{old.textContent='?';b.textContent='?';lock=false},700)}};cards.appendChild(b)});
-  document.getElementById('restartMemory').onclick=()=>showGame('memory');
- }
+let coins=+localStorage.coins||500;
+let best=+localStorage.best||0;
+function save(){localStorage.coins=coins;localStorage.best=best;document.getElementById('coins').textContent=coins;document.getElementById('best').textContent=best}
+save();
+function add(n){coins+=n;save()}
+function daily(){
+let today=new Date().toDateString();
+if(localStorage.daily==today){msg.textContent='Aaj ka reward mil chuka hai, kal phir ana 😊';return}
+localStorage.daily=today;add(200);msg.textContent='🎉 200 coins mil gaye!';
 }
-</script><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
-</body>
-</html>
+let game=document.getElementById('game');
+function openGame(html){game.style.display='block';game.innerHTML=html;game.scrollIntoView({behavior:'smooth'})}
+function showSpin(){
+openGame('<h2>🎡 Spin Wheel</h2><div id="wheel">🎁</div><button class="white" onclick="spin()">SPIN</button><p id="spinMsg"></p>');
+}
+function spin(){
+let prizes=[50,100,20,200,10,150];
+let p=prizes[Math.floor(Math.random()*prizes.length)];
+let w=document.getElementById('wheel');
+w.style.transform='rotate('+(1440+Math.random()*720)+'deg)';
+setTimeout(()=>{add(p);spinMsg.textContent='🎉 Tum ne '+p+' coins jeetay!'},3100);
+}
+let score,time,timer;
+function quick(){
+score=0;time=10;
+openGame('<h2>🎯 Quick Click</h2><p>Time: <b id="t">10</b> | Score: <b id="s">0</b></p><div id="target" onclick="hit()">🎯</div>');
+clearInterval(timer);
+timer=setInterval(()=>{time--;t.textContent=time;if(time<=0){clearInterval(timer);if(score>best)best=score;add(score*2);save();openGame('<h2>🏆 Time Khatam!</h2><p>Score: '+score+'</p><p>🪙 '+(score*2)+' coins milay</p><button class="white" onclick="quick()">Phir Khelo</button>')}},1000);
+}
+function hit(){score++;s.textContent=score;target.style.transform='scale(.9)';setTimeout(()=>target.style.transform='scale(1)',80)}
+let secret,tries;
+function guessGame(){
+secret=Math.floor(Math.random()*20)+1;tries=0;
+openGame('<h2>🔢 Number Guess</h2><p>1 se 20 tak number likho</p><input id="num" type="number"><br><br><button class="white" onclick="checkGuess()">Guess Karo</button><p id="hint"></p>');
+}
+function checkGuess(){
+let n=+num.value;tries++;
+if(n==secret){let p=Math.max(20,120-tries*15);add(p);hint.textContent='🎉 Sahi! '+p+' coins milay'}
+else hint.textContent=n<secret?'⬆️ Bara number socho':'⬇️ Chota number socho';
+}
+let first=null,matched=0;
+function memory(){
+matched=0;first=null;
+let icons=['🍎','🍌','🍇','⭐','🍎','🍌','🍇','⭐'].sort(()=>Math.random()-.5);
+openGame('<h2>🧠 Memory Match</h2><p>Same cards milao</p><div class="grid">'+icons.map((x,i)=>'<button class="mem" data-v="'+x+'" onclick="flip(this)">?</button>').join('')+'</div><p id="memMsg"></p>');
+}
+function flip(b){
+if(b.textContent!='?')return;
+b.textContent=b.dataset.v;
+if(!first){first=b;return}
+if(first.dataset.v==b.dataset.v){matched++;first=null;if(matched==4){add(150);memMsg.textContent='🎉 Jeet gaye! 150 coins milay'}}
+else{let a=first;first=null;setTimeout(()=>{a.textContent='?';b.textContent='?'},700)}
+}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+</script>
+</body></html>
