@@ -1,124 +1,107 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>HSK Games</title>
 <style>
-body{font-family:Arial;text-align:center;color:#fff;margin:0;padding:15px;
-background:linear-gradient(#29b6f6,#7e57c2);min-height:100vh}
-button{font-size:22px;padding:18px;margin:8px;border:0;border-radius:18px;
+body{font-family:Arial;text-align:center;color:#fff;margin:0;
+padding:15px;background:linear-gradient(#29b6f6,#7e57c2);min-height:100vh}
+button{font-size:21px;padding:16px;margin:7px;border:0;border-radius:16px;
 background:#ffca28;font-weight:bold;width:92%;max-width:340px}
-.big{font-size:28px;padding:24px}
-canvas{background:linear-gradient(#81d4fa,#ce93d8);
-border-radius:20px;touch-action:none;width:100%;max-width:360px}
-.hole{display:inline-block;width:30%;height:95px;font-size:58px;
-background:#8d6e63;border-radius:50%;margin:4px;line-height:95px}
-.box{background:#0007;border-radius:14px;padding:12px;margin:8px;font-size:19px}
+.big{font-size:27px;padding:22px}
+canvas{background:linear-gradient(#81d4fa,#ce93d8);border-radius:18px;
+touch-action:none;width:100%;max-width:360px}
+.hole{display:inline-block;width:30%;height:92px;font-size:56px;
+background:#8d6e63;border-radius:50%;margin:4px;line-height:92px}
+.box{background:#0007;border-radius:14px;padding:11px;margin:8px;font-size:19px}
 </style>
-<h1>🎮 HSK Games</h1>
-<div class="box" id="info"></div>
+<h1>🎮 HSK Games</h1><div class="box" id="info"></div>
 <div id="menu">
-<button class="big" onclick="startFruit()">🍉 Fruit Slice</button>
-<button class="big" onclick="startMouse()">🐭 Mouse Catch</button>
-<button onclick="daily()">📅 Roz ka Inaam 100 Coins</button>
-<button onclick="share()">📤 WhatsApp par bhejo</button>
-</div>
-<div id="play" style="display:none">
-<h2 id="title"></h2>
-<div class="box" id="score"></div>
-<div id="game"></div>
-<button onclick="back()">⬅ Back</button>
-</div>
+<button class="big" onclick="fruit()">🍉 Fruit Slice</button>
+<button class="big" onclick="mouse()">🐭 Mouse Catch</button>
+<button onclick="wheel()">🎡 Qismat ka Pahiya</button>
+<button onclick="daily()">📅 Roz ka Inaam 100</button>
+<button onclick="share()">📤 WhatsApp par bhejo</button></div>
+<div id="play" style="display:none"><h2 id="ttl"></h2>
+<div class="box" id="scr"></div><div id="game"></div>
+<button onclick="pause()" id="pbtn">⏸ Pause</button>
+<button onclick="back()">⬅ Back</button></div>
 <script>
-let save={};try{save=JSON.parse(localStorage.getItem('hsk')||'{}')}catch(e){}
-save.fr=save.fr||1;save.mr=save.mr||1;
-save.coins=save.coins||0;save.name=save.name||'';
-save.day=save.day||'';
-let mode='',round=1,count=0,points=0,lives=3;
-let timer=null,fruits=[],done=false;
-function store(){localStorage.setItem('hsk',JSON.stringify(save));show()}
-function show(){info.innerHTML='👤 '+(save.name||'Player')+
-'<br>🪙 Coins: '+save.coins+
-'<br>🍉 Fruit Level: '+save.fr+
-'<br>🐭 Mouse Level: '+save.mr}
-function speak(t,p){try{speechSynthesis.cancel();
-let u=new SpeechSynthesisUtterance(t);
-u.lang='en-US';u.pitch=p||1.2;speechSynthesis.speak(u)}catch(e){}}
-function task(){return 10+(round-1)*5}
-function update(){score.innerText='Level '+round+
-' | Score '+points+' | '+count+'/'+task()+
-' | '+'❤️'.repeat(Math.max(0,lives))}
-function back(){clearInterval(timer);
-play.style.display='none';menu.style.display='block';show()}
+let s={};try{s=JSON.parse(localStorage.hsk||'{}')}catch(e){}
+s.fr=s.fr||1;s.mr=s.mr||1;s.c=s.c||0;s.d=s.d||'';s.w=s.w||'';
+let mode='',lv=1,n=0,pts=0,life=3,tm=null,fr=[],end=0,paused=0;
+function save(){localStorage.hsk=JSON.stringify(s);show()}
+function show(){info.innerHTML='🪙 Coins: '+s.c+
+'<br>🍉 Fruit Level: '+s.fr+'<br>🐭 Mouse Level: '+s.mr}
+function say(t,p){try{speechSynthesis.cancel();
+let u=new SpeechSynthesisUtterance(t);u.lang='en-US';
+u.pitch=p||1.2;speechSynthesis.speak(u)}catch(e){}}
+function task(){return 10+(lv-1)*5}
+function upd(){scr.innerText='Level '+lv+' | Score '+pts+
+' | '+n+'/'+task()+' | '+'❤️'.repeat(Math.max(0,life))}
+function back(){clearInterval(tm);play.style.display='none';
+menu.style.display='block';show()}
+function pause(){paused=!paused;
+pbtn.innerText=paused?'▶ Resume':'⏸ Pause';
+say(paused?'Paused':"Let's Go!",1.2)}
 function daily(){let t=new Date().toDateString();
-if(save.day==t){alert('Aaj ka inaam mil chuka hai');return}
-save.day=t;save.coins+=100;store();
-speak('Daily Reward!',1.5);alert('+100 Coins!')}
+if(s.d==t)return alert('Aaj ka inaam mil chuka hai');
+s.d=t;s.c+=100;save();say('Daily Reward!',1.5);alert('+100 Coins!')}
+function wheel(){let t=new Date().toDateString();
+if(s.w==t)return alert('Aaj ghuma chuke ho, kal ana');
+s.w=t;let p=[10,50,100,25,500,75,200][Math.floor(Math.random()*7)];
+s.c+=p;save();say('You won '+p+' coins!',1.5);
+alert('🎡 '+p+' Coins mile!')}
 function share(){window.open('https://wa.me/?text='+
 encodeURIComponent('HSK Games khelo! https://hskmusic98-afk.github.io/mygame/'))}
-function win(){if(done)return;done=true;clearInterval(timer);
-let reward=50+round*10;save.coins+=reward;
-if(mode=='fruit')save.fr=round+1;else save.mr=round+1;
-store();speak('You are the winner! Congratulations!',1.5);
-alert('🏆 YOU ARE THE WINNER\nCongratulations!\n+'+reward+' Coins');
-back()}
-function lose(){if(done)return;lives--;update();
-if(lives<=0){done=true;clearInterval(timer);
-speak('Game Over!',0.2);alert('💀 GAME OVER');back()}}
-show();
-if(!save.name){let n=prompt('Tumhara naam kya hai?');
-if(n){save.name=n;store()}}
-</script>function startFruit(){mode='fruit';round=save.fr;
-count=0;points=0;lives=3;done=false;fruits=[];
+function win(){if(end)return;end=1;clearInterval(tm);
+let r=50+lv*10;s.c+=r;
+if(mode=='f')s.fr=lv+1;else s.mr=lv+1;save();
+say('You are the winner! Congratulations!',1.5);
+alert('🏆 YOU ARE THE WINNER\nCongratulations!\n+'+r+' Coins');back()}
+function lose(){if(end)return;life--;upd();
+if(life<=0){end=1;clearInterval(tm);
+say('Game Over!',0.2);alert('💀 GAME OVER');back()}}
+function start(m){mode=m;lv=m=='f'?s.fr:s.mr;
+n=0;pts=0;life=3;end=0;paused=0;fr=[];
 menu.style.display='none';play.style.display='block';
-title.innerText='🍉 Fruit Slice Level '+round;
+pbtn.innerText='⏸ Pause';upd();say('Get Ready... Go!',1.3)}
+function fruit(){start('f');ttl.innerText='🍉 Fruit Slice';
 game.innerHTML='<canvas id="c" width="340" height="380"></canvas>';
-update();speak('Get Ready... Go!',1.3);
-let c=document.getElementById('c');
-let hit=function(e){if(done)return;
+let c=document.getElementById('c'),x=c.getContext('2d');
+let hit=function(e){if(end||paused)return;
 let r=c.getBoundingClientRect();
 let mx=(e.clientX-r.left)*340/r.width;
 let my=(e.clientY-r.top)*380/r.height;
-fruits.forEach(function(f){
+fr.forEach(function(f){
 if(Math.abs(f.x+25-mx)<50&&Math.abs(f.y-25-my)<50&&!f.cut){
 f.cut=1;f.e='💥';
-if(f.bomb){speak('Oh No!',0.6);lose()}
-else{count++;points+=10;update();
-if(count>=task())win()}
-}})};
+if(f.b){say('Oh No!',0.6);lose()}
+else{n++;pts+=10;upd();if(n>=task())win()}}})};
 c.onpointermove=hit;c.onpointerdown=hit;
-let x=c.getContext('2d');clearInterval(timer);
-timer=setInterval(function(){if(done)return;
-if(Math.random()<0.04+round*0.01){
-let bomb=Math.random()<0.15;
-fruits.push({x:20+Math.random()*280,y:390,
-vx:-2+Math.random()*4,vy:-9-round*0.3,
-e:bomb?'💣':['🍉','🍎','🍌','🍊','🍓'][Math.floor(Math.random()*5)],
-bomb:bomb})}
+clearInterval(tm);tm=setInterval(function(){
+if(end||paused)return;
+if(Math.random()<0.04+lv*0.01){let b=Math.random()<0.15;
+fr.push({x:20+Math.random()*280,y:390,vx:-2+Math.random()*4,
+vy:-9-lv*0.3,b:b,e:b?'💣':'🍉🍎🍌🍊🍓'[Math.floor(Math.random()*5)*2]})}
 x.clearRect(0,0,340,380);
-fruits.forEach(function(f){
-f.x+=f.vx;f.y+=f.vy;f.vy+=0.25;
+fr.forEach(function(f){f.x+=f.vx;f.y+=f.vy;f.vy+=0.25;
 x.font='54px Arial';x.fillText(f.e,f.x,f.y);
-if(f.y>420&&!f.cut&&!f.bomb&&!f.missed){
-f.missed=1;speak('Missed!',0.7);lose()}});
-fruits=fruits.filter(function(f){return f.y<450});
-},30)}
-function startMouse(){mode='mouse';round=save.mr;
-count=0;points=0;lives=3;done=false;
-menu.style.display='none';play.style.display='block';
-title.innerText='🐭 Mouse Catch Level '+round;
-game.innerHTML='';update();speak('Get Ready... Go!',1.3);
-for(let i=0;i<9;i++){
-let d=document.createElement('div');d.className='hole';
-d.onclick=function(){if(done||!d.innerText)return;
+if(f.y>420&&!f.cut&&!f.b&&!f.m){f.m=1;lose()}});
+fr=fr.filter(function(f){return f.y<450})},30)}
+function mouse(){start('m');ttl.innerText='🐭 Mouse Catch';
+game.innerHTML='';
+for(let i=0;i<9;i++){let d=document.createElement('div');
+d.className='hole';
+d.onclick=function(){if(end||paused||!d.innerText)return;
 let t=d.innerText;d.innerText='';
-if(t=='🐱'){speak('Oh No! Cat!',0.6);lose();return}
-count++;points+=10;update();
-if(count>=task())win()};
+if(t=='🐱'){say('Oh No! Cat!',0.6);lose();return}
+n++;pts+=t=='🧀'?50:10;upd();if(n>=task())win()};
 game.appendChild(d)}
-clearInterval(timer);
-let speed=Math.max(400,1100-round*70);
-timer=setInterval(function(){if(done)return;
+clearInterval(tm);
+tm=setInterval(function(){if(end||paused)return;
 let hs=document.querySelectorAll('.hole');
 hs.forEach(function(h){h.innerText=''});
 let r=Math.random();
 hs[Math.floor(Math.random()*9)].innerText=
-r<0.15?'🐱':r<0.25?'🧀':'🐭';
-},speed)}
+r<0.15?'🐱':r<0.25?'🧀':'🐭'},
+Math.max(400,1100-lv*70))}
+show();
+                     </script>
