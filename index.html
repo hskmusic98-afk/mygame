@@ -5,3 +5,58 @@
 #score{font-size:24px;font-weight:bold;padding:8px;background:rgba(0,0,0,.35)}
 #msg{font-size:23px;font-weight:bold;color:yellow;padding:5px}
 #btns{position:fixed;bottom:20px;left:0;right:0;display:flex;justify-content:center;gap:12px;z-index
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>HSK Cricket 3D</title>
+<style>body{margin:0;overflow:hidden;font-family:Arial}
+#ui{position:fixed;top:0;left:0;right:0;text-align:center;color:#fff;text-shadow:2px 2px 4px #000;z-index:2}
+#score{font-size:24px;font-weight:bold;padding:8px;background:rgba(0,0,0,.35)}
+#msg{font-size:23px;font-weight:bold;color:yellow;padding:5px}
+#btns{position:fixed;bottom:20px;left:0;right:0;display:flex;justify-content:center;gap:12px;z-index:2}
+button{font-size:20px;font-weight:bold;padding:16px 20px;border:0;border-radius:40px;background:#ff5722;color:#fff}</style></head><body>
+<div id="ui"><div id="score">🏏 Score: 0/0 | Balls: 0</div><div id="msg">Bowler aa raha hai...</div></div>
+<div id="btns"><button onclick="shot(-1)">◀ LEFT</button><button onclick="shot(0)">▲ SEEDHA</button><button onclick="shot(1)">RIGHT ▶</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+let scene=new THREE.Scene();scene.background=new THREE.Color(0x7ec8f7);
+let cam=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,300);
+let ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(innerWidth,innerHeight);document.body.appendChild(ren.domElement);
+scene.add(new THREE.AmbientLight(0xffffff,.95));
+let sun=new THREE.DirectionalLight(0xffffff,.6);sun.position.set(15,25,10);scene.add(sun);
+function mat(c){return new THREE.MeshLambertMaterial({color:c})}
+function box(w,h,d,c,x,y,z,p){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);(p||scene).add(m);return m}
+function cyl(r1,r2,h,c,x,y,z,p){let m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,10),mat(c));m.position.set(x,y,z);(p||scene).add(m);return m}
+let ground=new THREE.Mesh(new THREE.CircleGeometry(55,40),mat(0x2f9e44));
+ground.rotation.x=-Math.PI/2;scene.add(ground);
+let ring=new THREE.Mesh(new THREE.RingGeometry(42,43,40),mat(0xffffff));
+ring.rotation.x=-Math.PI/2;ring.position.y=.02;scene.add(ring);
+box(4.5,.12,26,0xe0be8a,0,.06,-2);
+box(4.5,.14,.18,0xffffff,0,.08,5.5);box(4.5,.14,.18,0xffffff,0,.08,-9.5);
+for(let i=-1;i<2;i++){cyl(.07,.07,1.1,0xffeb3b,i*.32,.55,6.8);cyl(.07,.07,1.1,0xffeb3b,i*.32,.55,-10.8)}
+  for(let s=0;s<4;s++){let a=s*Math.PI/2;
+let stand=box(70,9,8,0x37474f,Math.sin(a)*58,4.5,Math.cos(a)*58-5);stand.rotation.y=a;
+for(let i=0;i<130;i++){let x=-32+Math.random()*64,y=1.5+Math.random()*7;
+let p=box(.55,.7,.3,[0xff5252,0xffeb3b,0x40c4ff,0xffffff,0x69f0ae,0xff9800][i%6],0,0,0);
+p.position.set(Math.sin(a)*53.5+Math.cos(a)*x,y,Math.cos(a)*53.5-Math.sin(a)*x-5);p.rotation.y=a}}
+[[-40,-45],[40,-45],[-40,30],[40,30]].forEach(p=>{cyl(.3,.3,18,0x90a4ae,p[0],9,p[1]);box(5,3,.5,0xffffff,p[0],18.5,p[1])});
+function player(shirt,pants,helmet){
+let g=new THREE.Group();
+let legL=cyl(.16,.13,1,pants,-.22,.5,0,g),legR=cyl(.16,.13,1,pants,.22,.5,0,g);
+box(.3,.15,.55,0xffffff,-.22,.07,.1,g);box(.3,.15,.55,0xffffff,.22,.07,.1,g);
+cyl(.34,.42,1.05,shirt,0,1.5,0,g);
+let armL=new THREE.Group();armL.position.set(-.45,1.95,0);g.add(armL);
+cyl(.11,.1,.85,shirt,0,-.4,0,armL);
+let armR=new THREE.Group();armR.position.set(.45,1.95,0);g.add(armR);
+cyl(.11,.1,.85,shirt,0,-.4,0,armR);
+let head=new THREE.Mesh(new THREE.SphereGeometry(.34,14,14),mat(0xf2b98a));head.position.y=2.35;g.add(head);
+if(helmet){let h=new THREE.Mesh(new THREE.SphereGeometry(.4,14,10,0,Math.PI*2,0,Math.PI/1.7),mat(0x0d47a1));h.position.y=2.42;g.add(h);
+box(.5,.45,.08,0x90a4ae,0,2.25,-.36,g);
+box(.42,.85,.15,0xffffff,-.22,.55,-.22,g);box(.42,.85,.15,0xffffff,.22,.55,-.22,g)}
+else cyl(.36,.38,.2,0xc62828,0,2.62,0,g);
+g.userData={armL,armR,legL,legR};scene.add(g);return g}
+let batsman=player(0x1565c0,0x0d47a1,true);batsman.position.set(.9,0,6);batsman.rotation.y=Math.PI+.35;
+let batG=new THREE.Group();batG.position.set(.35,1.5,5.55);scene.add(batG);
+let bat=box(.22,1.45,.34,0xe8c48a,0,-.65,0,batG);batG.rotation.z=.45;
+batsman.userData.armR.rotation.x=-.9;batsman.userData.armL.rotation.x=-.9;
+let bowler=player(0xc62828,0xffffff,false);bowler.position.set(0,0,-24);
+let keeper=player(0x1565c0,0x0d47a1,true);keeper.position.set(0,-.35,9.5);keeper.rotation.y=Math.PI;
+let ball=new THREE.Mesh(new THREE.SphereGeometry(.21,14,14),mat(0xd50000));scene.add(ball);
