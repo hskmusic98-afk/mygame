@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GAME ZONE</title>
+<style>
+:root{--bg:#0b1020;--panel:#151d35;--panel2:#1c2847;--accent:#7c5cff;--cyan:#35d6ed;--text:#f5f7ff;--muted:#aab5d1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#202b55 0,#0b1020 55%);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
+header{padding:25px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff18}
+.logo{font-size:26px;font-weight:900;letter-spacing:1px}.logo span{color:var(--cyan)}
+.pill{border:1px solid #ffffff30;padding:9px 14px;border-radius:30px;color:var(--muted);font-size:13px}
+main{max-width:1100px;margin:auto;padding:34px 22px 60px}
+.hero{padding:35px;border-radius:24px;background:linear-gradient(120deg,#34236d,#153b5d);box-shadow:0 20px 60px #0005}
+.hero h1{font-size:clamp(32px,6vw,54px);margin:0 0 10px}.hero p{color:#d5ddf5;max-width:620px;line-height:1.6;margin:0}
+.section-title{display:flex;align-items:end;justify-content:space-between;margin:34px 0 16px}.section-title h2{margin:0;font-size:24px}.section-title small{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:17px}
+.card{background:var(--panel);border:1px solid #ffffff12;border-radius:18px;padding:18px;transition:.2s}
+.card:hover{transform:translateY(-3px);border-color:#7c5cff88}
+.art{height:115px;border-radius:13px;display:grid;place-items:center;font-size:52px;background:linear-gradient(135deg,#263a70,#39245d);margin-bottom:15px}
+.card h3{margin:0 0 7px}.card p{margin:0 0 15px;color:var(--muted);font-size:14px;line-height:1.45}
+button{border:0;border-radius:10px;background:var(--accent);color:white;padding:11px 16px;font-weight:700;cursor:pointer}
+button:hover{filter:brightness(1.12)}button.secondary{background:#2b385d}
+.game-panel{margin-top:24px;background:var(--panel);border:1px solid #ffffff18;border-radius:20px;padding:22px;min-height:170px}
+.game-panel h2{margin-top:0}.muted{color:var(--muted)}.game-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+#gameArea{margin-top:14px;padding:16px;border-radius:13px;background:var(--panel2);min-height:75px}
+#target{width:68px;height:68px;border-radius:50%;background:var(--cyan);display:none;box-shadow:0 0 25px #35d6ed88}
+input{background:#0d1530;border:1px solid #ffffff30;color:white;padding:11px;border-radius:9px;width:130px}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
+@media(max-width:600px){header{padding:18px 20px}.hero{padding:25px}.pill{display:none}}
+</style>
+</head>
+<body>
+<header><div class="logo">GAME <span>ZONE</span></div><div class="pill">PLAY • HAVE FUN • REPEAT</div></header>
+<main>
+<section class="hero"><h1>Your fun starts here.</h1><p>Welcome to Game Zone — a small arcade of quick, free browser games. Pick a game, challenge yourself, and try to beat your best score.</p></section>
+<div class="section-title"><h2>Choose a game</h2><small>3 games available</small></div>
+<section class="grid">
+<article class="card"><div class="art">🎯</div><h3>Quick Click</h3><p>Tap the glowing target as many times as you can in 10 seconds.</p><button onclick="showGame('click')">Play now</button></article>
+<article class="card"><div class="art">🔢</div><h3>Number Guess</h3><p>Find the secret number between 1 and 20 with helpful hints.</p><button onclick="showGame('guess')">Play now</button></article>
+<article class="card"><div class="art">🧠</div><h3>Memory Match</h3><p>Flip the cards and find all matching pairs.</p><button onclick="showGame('memory')">Play now</button></article>
+</section>
+<section class="game-panel" id="gamePanel"><h2>Ready to play?</h2><p class="muted">Choose any game above. Your games run right here in your browser.</p><div id="gameArea">🎮 Select a game to begin.</div></section>
+</main>
+<footer>GAME ZONE · A fun little browser arcade</footer>
+<script>
+const area=document.getElementById('gameArea'), panel=document.getElementById('gamePanel');
+let clickTimer=null, clickScore=0, secret=0, tries=0;
+function showGame(which){
+ if(clickTimer){clearInterval(clickTimer);clickTimer=null}
+ if(which==='click'){
+  panel.querySelector('h2').textContent='🎯 Quick Click';
+  area.innerHTML='<p>Press start, then tap the glowing circle as often as you can for 10 seconds.</p><p>Time: <b id="time">10</b>s &nbsp; Score: <b id="score">0</b></p><div id="target"></div><div class="game-actions"><button id="startClick">Start game</button></div>';
+  document.getElementById('startClick').onclick=()=>{
+   clickScore=0;let t=10;document.getElementById('score').textContent=0;document.getElementById('time').textContent=t;
+   const target=document.getElementById('target');target.style.display='block';target.onclick=()=>{clickScore++;document.getElementById('score').textContent=clickScore;target.style.marginLeft=(Math.random()*65)+'%';target.style.marginTop=(Math.random()*12)+'px'};
+   document.getElementById('startClick').disabled=true;
+   clickTimer=setInterval(()=>{t--;document.getElementById('time').textContent=t;if(t<=0){clearInterval(clickTimer);clickTimer=null;target.style.display='none';document.getElementById('startClick').disabled=false;area.insertAdjacentHTML('beforeend','<p><b>Time up!</b> Your score: '+clickScore+'</p>')}},1000)
+  };
+ }else if(which==='guess'){
+  secret=Math.floor(Math.random()*20)+1;tries=0;panel.querySelector('h2').textContent='🔢 Number Guess';
+  area.innerHTML='<p>I picked a number from 1 to 20. Can you guess it?</p><input id="guessInput" type="number" min="1" max="20" placeholder="Your guess"><button id="guessBtn">Check</button><p id="guessMsg" class="muted">You have unlimited tries.</p><button class="secondary" id="newGuess">New number</button>';
+  document.getElementById('guessBtn').onclick=()=>{const v=Number(document.getElementById('guessInput').value),m=document.getElementById('guessMsg');if(v<1||v>20||!Number.isInteger(v)){m.textContent='Enter a whole number from 1 to 20.';return}tries++;m.textContent=v===secret?'🎉 Correct! You got it in '+tries+' tries.':v<secret?'Too low — try a bigger number.':'Too high — try a smaller number.'};
+  document.getElementById('newGuess').onclick=()=>showGame('guess');
+ }else{
+  panel.querySelector('h2').textContent='🧠 Memory Match';
+  const symbols=['🍎','🚀','🐼','⭐','🍎','🚀','🐼','⭐'].sort(()=>Math.random()-.5);
+  let first=null,lock=false,matches=0;
+  area.innerHTML='<p>Find all four matching pairs.</p><div id="cards" style="display:grid;grid-template-columns:repeat(4,1fr);gap:9px;max-width:420px"></div><p id="memoryMsg" class="muted">Matches: 0 / 4</p><button class="secondary" id="restartMemory">Restart</button>';
+  const cards=document.getElementById('cards');
+  symbols.forEach((s,i)=>{const b=document.createElement('button');b.textContent='?';b.style.cssText='font-size:25px;padding:17px 4px;background:#35436b';b.dataset.symbol=s;b.dataset.index=i;b.onclick=()=>{if(lock||b.textContent!=='?')return;b.textContent=s;if(!first){first=b;return}if(first.dataset.symbol===b.dataset.symbol){first.disabled=true;b.disabled=true;first=null;matches++;document.getElementById('memoryMsg').textContent='Matches: '+matches+' / 4'+(matches===4?' — You won! 🎉':'')}else{lock=true;const old=first;first=null;setTimeout(()=>{old.textContent='?';b.textContent='?';lock=false},700)}};cards.appendChild(b)});
+  document.getElementById('restartMemory').onclick=()=>showGame('memory');
+ }
+}
+</script>
+</body>
+</html>
