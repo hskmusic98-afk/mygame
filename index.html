@@ -1,11 +1,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7e57c2">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="HSK Games">
 <title>HSK Games</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
-<link rel="manifest" href='data:application/manifest+json,{"name":"HSK Games","short_name":"HSK Games","start_url":".","display":"standalone","background_color":"%237e57c2","theme_color":"%237e57c2","icons":[{"src":"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎮</text></svg>","sizes":"any","type":"image/svg+xml"}]}'>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{font-family:Arial;text-align:center;background:linear-gradient(#29b6f6,#7e57c2);color:#fff;margin:0;padding:14px;min-height:100vh}
@@ -29,7 +25,7 @@ canvas{background:linear-gradient(#81d4fa,#ce93d8);border-radius:20px;touch-acti
 <button class="big" onclick="openGame('mouse')">🐭<br>Mouse Catch 3D</button><br>
 <button onclick="showTrophy()">🏆 Trophy / Inaam</button><br>
 <button onclick="nav('shop');showCoins()">🛒 Shop</button><br>
-<button id="installBtn" onclick="installGame()" style="background:#69f0ae">📲 Install Game</button></div>
+<button onclick="installGame()" style="background:#69f0ae">📲 Install Game</button></div>
 <div id="trophy" class="screen"><h1>🏆 Inaam</h1><div id="trophyList"></div><button onclick="goHome()">⬅ Back</button></div>
 <div id="shop" class="screen"><h1>🛒 Shop</h1><div class="bar" id="shopInfo"></div>
 <button onclick="buy('life')">❤️ Extra Life<br>🪙 100</button><br>
@@ -52,13 +48,22 @@ canvas{background:linear-gradient(#81d4fa,#ce93d8);border-radius:20px;touch-acti
 <button class="small" onclick="pauseGame()">⏸ Pause</button>
 <button class="small" onclick="pauseGame()">⬅ Back</button></div>
 <script>
-let deferredPrompt=null;
+let deferredPrompt=null,welcomeDone=false,lastVoice=0,almostSaid=false;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e});
-async function installGame(){
- if(deferredPrompt){deferredPrompt.prompt();let r=await deferredPrompt.userChoice;if(r.outcome=='accepted')alert('🎉 Game install ho gayi! Mobile ki screen par dekho 🎮');deferredPrompt=null}
- else if(window.matchMedia('(display-mode: standalone)').matches)alert('✅ Game pehle se install hai!');
- else alert('📲 Install karne ke liye:\n\n1. Upar right par ⋮ teen nukte dabao\n2. "Add to Home screen" ya "Install app" dabao\n3. "Add / Install" dabao\n\nPhir mobile ki screen par 🎮 HSK Games ka icon ban jayega. Wahan se kholo ge to Chrome nahi ayega, seedha game khulegi!');
+async function installGame(){if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null}else alert('📲 Upar ⋮ teen nukte dabao, phir "Add to Home screen" dabao!')}
+// ---- AWAAZEIN ----
+function speak(text,pitch,rate,force){
+ let now=Date.now();if(!force&&now-lastVoice<1800)return;lastVoice=now;
+ try{speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.pitch=pitch;u.rate=rate;u.volume=1;
+ let v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('en'));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}
 }
+function voiceWelcome(){if(welcomeDone)return;welcomeDone=true;speak('Welcome to H S K Games!',1.2,0.95,true)}
+function voiceReady(){speak('Get Ready... Go!',1.3,1.05,true)}
+function voiceGameOver(){beep(110,.8,'sawtooth',.25);setTimeout(()=>beep(82,1,'sawtooth',.25),350);setTimeout(()=>speak('You are... Game Over!',0.1,0.65,true),500)}
+function voiceWin(l){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.35,'triangle',.22),i*160));setTimeout(()=>speak('You are Winner! Level '+l+' complete! Well done!',1.5,1,true),700)}
+function voiceInaam(){[659,784,1046,1318,1568].forEach((f,i)=>setTimeout(()=>beep(f,.4,'triangle',.22),i*180));setTimeout(()=>speak('Congratulations! You won a big prize!',1.4,0.95,true),900)}
+if('speechSynthesis' in window)speechSynthesis.getVoices();
+// ----------------
 let save=JSON.parse(localStorage.getItem('hsk3')||'{"fr":1,"mr":1,"fs":0,"ms":0,"fc":0,"mc":0,"coins":0,"life":0,"slow":0,"double":0,"mile":[]}');
 if(!save.mile)save.mile=[];
 let MILES=[{l:10,c:500,t:'🔥 Pro'},{l:25,c:1000,t:'👑 King'},{l:50,c:2500,t:'💀 Legend'},{l:75,c:5000,t:'🏆 Golden Trophy'},{l:100,c:10000,t:'🎉 100 LEVEL CHAMPION'}];
@@ -66,11 +71,11 @@ let mode='',selected='',paused=false,timer=null,fruits=[],parts=[],count=0,score
 function taskOf(l){return 10+(l-1)*5}
 function rank(l){return l>=100?' 🎉CHAMPION':l>=75?' 🏆TROPHY':l>=50?' 💀LEGEND':l>=25?' 👑KING':l>=10?' 🔥PRO':l>=5?' ⚡FAST':''}
 function showCoins(){coinsBar.innerText='🪙 '+save.coins;shopInfo.innerText='Coins: 🪙 '+save.coins+' | ❤️x'+save.life+' 🐌x'+save.slow+' ⭐x'+save.double}
-function showTrophy(){let best=Math.max(save.fr,save.mr),html='<div class="bar" style="text-align:center">Sab se bara Level: <b>'+best+'</b></div>';
+function showTrophy(){voiceWelcome();let best=Math.max(save.fr,save.mr),html='<div class="bar" style="text-align:center">Sab se bara Level: <b>'+best+'</b></div>';
  MILES.forEach(m=>{let got=save.mile.includes(m.l);html+='<div class="bar">'+(got?'✅':'🔒')+' <b>Level '+m.l+'</b> '+m.t+'<br>🪙 '+m.c+' Coins'+(got?' - Mil gaya!':' - Sirf '+(m.l-best)+' level baaki!')+'</div>'});
  trophyList.innerHTML=html;nav('trophy')}
 function addCoins(n,x,y){save.coins+=n;localStorage.setItem('hsk3',JSON.stringify(save));showCoins();if(x!==undefined)pop('🪙+'+n,x,y);beep(1400,.15,'triangle',.2)}
-function buy(w){let p={life:100,slow:150,double:200}[w];if(save.coins<p){shopMsg.innerText='😢 Coins kam hain! Chahiye 🪙'+p;beep(200,.3);return}save.coins-=p;save[w]++;localStorage.setItem('hsk3',JSON.stringify(save));showCoins();beep(1200,.25);shopMsg.innerText='🎉 Mil gaya! Agle level me lag jayega.'}
+function buy(w){let p={life:100,slow:150,double:200}[w];if(save.coins<p){shopMsg.innerText='😢 Coins kam hain! Chahiye 🪙'+p;speak('Not enough coins!',0.8,1);return}save.coins-=p;save[w]++;localStorage.setItem('hsk3',JSON.stringify(save));showCoins();speak('Thank you!',1.4,1);shopMsg.innerText='🎉 Mil gaya!'}
 history.pushState({},'');showCoins();
 function beep(f,d,t='sine',v=.15){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(audio.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.stop(audio.currentTime+d)}catch(e){}}
 function pop(txt,x,y){let d=document.createElement('div');d.className='pop';d.innerText=txt;d.style.left=x+'px';d.style.top=y+'px';box.appendChild(d);setTimeout(()=>d.remove(),800)}
@@ -78,35 +83,38 @@ function show(id){document.querySelectorAll('.screen').forEach(e=>e.classList.re
 function nav(id){show(id);history.pushState({},'')}
 window.onpopstate=()=>{if(screen=='box'&&!paused){pauseGame();history.pushState({},'')}else if(screen=='box')exitToDetail();else if(screen!='home')goHome();else history.pushState({},'')};
 function store(){if(mode=='fruit'){save.fr=round;save.fs=score;save.fc=count}if(mode=='mouse'){save.mr=round;save.ms=score;save.mc=count}localStorage.setItem('hsk3',JSON.stringify(save));showCoins()}
-function openGame(g){selected=g;beep(600,.08);help.innerText='';if(g=='fruit'){dTitle.innerText='🍉 Fruit Slice 3D';dInfo.innerText='Level '+save.fr+rank(save.fr)+' | Score '+save.fs+' | Task '+save.fc+'/'+taskOf(save.fr)}else{dTitle.innerText='🐭 Mouse Catch 3D';dInfo.innerText='Level '+save.mr+rank(save.mr)+' | Score '+save.ms+' | Task '+save.mc+'/'+taskOf(save.mr)}nav('detail')}
+function openGame(g){voiceWelcome();selected=g;beep(600,.08);help.innerText='';if(g=='fruit'){dTitle.innerText='🍉 Fruit Slice 3D';dInfo.innerText='Level '+save.fr+rank(save.fr)+' | Score '+save.fs+' | Task '+save.fc+'/'+taskOf(save.fr)}else{dTitle.innerText='🐭 Mouse Catch 3D';dInfo.innerText='Level '+save.mr+rank(save.mr)+' | Score '+save.ms+' | Task '+save.mc+'/'+taskOf(save.mr)}nav('detail')}
 function showHelp(){help.innerText='Level khatam karo, 🪙 Coins kamao! Level 10, 25, 50, 75, 100 par bara inaam 🏆'}
 function goHome(){store();clearInterval(timer);mode='';paused=false;pauseMenu.style.display='none';nav('home')}
 function exitToDetail(){store();clearInterval(timer);mode='';paused=false;pauseMenu.style.display='none';openGame(selected)}
-function usePowers(){maxLives=3;if(save.life>0){save.life--;maxLives=4;setTimeout(()=>alert('❤️ Extra Life lag gaya!'),300)}lives=maxLives}
-function play(n){beep(700,.08);selected=='fruit'?startFruit(n):startMouse(n)}
-function pauseGame(){if(!mode)return;paused=true;pauseMenu.style.display='block';clearInterval(timer);store()}
-function resumeGame(){paused=false;pauseMenu.style.display='none';mode=='fruit'?fruitLoop():mouseLoop()}
+function usePowers(){maxLives=3;if(save.life>0){save.life--;maxLives=4;setTimeout(()=>speak('Extra life!',1.4,1,true),400)}lives=maxLives;almostSaid=false}
+function play(n){beep(700,.08);selected=='fruit'?startFruit(n):startMouse(n);setTimeout(voiceReady,350)}
+function pauseGame(){if(!mode)return;paused=true;pauseMenu.style.display='block';clearInterval(timer);store();speak('Paused',0.9,0.9,true)}
+function resumeGame(){paused=false;pauseMenu.style.display='none';speak("Let's Go!",1.4,1.1,true);mode=='fruit'?fruitLoop():mouseLoop()}
 function restartGame(){count=0;usePowers();store();paused=false;pauseMenu.style.display='none';play(false)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode&&!paused)pauseGame()});
-function update(){info.innerText='Level '+round+rank(round)+' | Score '+score+' | Task '+count+'/'+taskOf(round)+(mode=='fruit'?' | '+'❤️'.repeat(Math.max(0,lives)):'');store()}
-function loseLife(x,y){lives--;navigator.vibrate&&navigator.vibrate(200);box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake');pop('💔',x||150,y||150);update();if(lives<=0){clearInterval(timer);beep(150,.6,'sawtooth',.2);alert('💀 Game Over! Level '+round+' | Score '+score+' | 🪙'+save.coins);count=0;store();exitToDetail()}}
+function checkAlmost(){if(!almostSaid&&taskOf(round)-count==3&&count>0){almostSaid=true;speak('Almost there! Come on!',1.4,1.1)}}
+function update(){info.innerText='Level '+round+rank(round)+' | Score '+score+' | Task '+count+'/'+taskOf(round)+(mode=='fruit'?' | '+'❤️'.repeat(Math.max(0,lives)):'');store();checkAlmost()}
+function loseLife(x,y){lives--;navigator.vibrate&&navigator.vibrate(200);box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake');pop('💔',x||150,y||150);update();
+ if(lives==1)setTimeout(()=>speak('Danger! One life left!',0.3,0.85,true),300);
+ if(lives<=0){clearInterval(timer);voiceGameOver();navigator.vibrate&&navigator.vibrate([200,100,300]);
+  setTimeout(()=>{alert('💀 GAME OVER!\nLevel '+round+' | Score '+score+' | 🪙'+save.coins);count=0;store();exitToDetail()},2400)}}
 function done(){clearInterval(timer);let reward=50+round*10,msg='🎉 Level '+round+' Complete!\n🪙 +'+reward+' Coins';
  let mile=MILES.find(m=>m.l==round&&!save.mile.includes(m.l));
- if(mile){save.mile.push(mile.l);reward+=mile.c;msg='🏆🏆 BARA INAAM! 🏆🏆\n'+mile.t+'\nLevel '+mile.l+' poora!\n🪙 +'+reward+' Coins!'}
- addCoins(reward);beep(880,.3);setTimeout(()=>beep(1400,.5),180);navigator.vibrate&&navigator.vibrate([100,50,100]);
- let next=MILES.find(m=>m.l>round);
- alert(msg+'\nTotal Coins: 🪙'+save.coins+(next?'\n\n🏆 Agla inaam Level '+next.l+' par: 🪙'+next.c:''));
- round++;count=0;store();play(false)}
-function startFruit(n){mode='fruit';selected='fruit';if(n){save.fr=1;save.fs=0;save.fc=0}round=save.fr;score=save.fs;count=save.fc;usePowers();combo=0;nav('box');title.innerText='🍉 Fruit Slice 3D';paused=false;pauseMenu.style.display='none';game.innerHTML='<canvas id="c" width="340" height="380"></canvas><p>Level '+round+' khatam karo, 🪙 '+(50+round*10)+' kamao!</p>';update();fruits=[];parts=[];fruitLoop();let c=document.getElementById('c');c.onpointermove=e=>{if(paused)return;let r=c.getBoundingClientRect(),mx=(e.clientX-r.left)*340/r.width,my=(e.clientY-r.top)*380/r.height;fruits.forEach(f=>{if(Math.abs(f.x+25-mx)<50&&Math.abs(f.y-25-my)<50&&!f.cut){f.cut=1;for(let i=0;i<10;i++)parts.push({x:f.x+25,y:f.y-20,vx:-4+Math.random()*8,vy:-4+Math.random()*8});if(f.e=='💣'){beep(90,.5,'sawtooth',.25);score=Math.max(0,score-20);f.e='💥';loseLife(mx,my+80)}else{let now=Date.now();combo=now-comboT<700?combo+1:1;comboT=now;let pts=(combo>=3?30:combo==2?20:10)*(save.double>0?2:1);count++;score+=pts;beep(500+combo*150,.12,'triangle',.2);navigator.vibrate&&navigator.vibrate(30);pop(combo>1?'🔥COMBO +'+pts:'+'+pts,mx,my+70);if(Math.random()<.15)addCoins(5,mx,my+110);f.e='💥'}update();if(count>=taskOf(round)&&lives>0){if(save.double>0)save.double--;if(save.slow>0)save.slow--;done()}}})}}
+ if(mile){save.mile.push(mile.l);reward+=mile.c;msg='🏆🏆 BARA INAAM! 🏆🏆\n'+mile.t+'\n🪙 +'+reward+' Coins!';voiceInaam()}else voiceWin(round);
+ addCoins(reward);navigator.vibrate&&navigator.vibrate([100,50,100]);
+ let next=MILES.find(m=>m.l>round),finished=round;
+ setTimeout(()=>{alert(msg+'\nTotal Coins: 🪙'+save.coins+(next?'\n\n🏆 Agla inaam Level '+next.l+' par: 🪙'+next.c:''));round=finished+1;count=0;almostSaid=false;store();play(false)},2800)}
+function startFruit(n){mode='fruit';selected='fruit';if(n){save.fr=1;save.fs=0;save.fc=0}round=save.fr;score=save.fs;count=save.fc;usePowers();combo=0;nav('box');title.innerText='🍉 Fruit Slice 3D';paused=false;pauseMenu.style.display='none';game.innerHTML='<canvas id="c" width="340" height="380"></canvas><p>Level '+round+' khatam karo, 🪙 '+(50+round*10)+' kamao!</p>';update();fruits=[];parts=[];fruitLoop();let c=document.getElementById('c');c.onpointermove=e=>{if(paused)return;let r=c.getBoundingClientRect(),mx=(e.clientX-r.left)*340/r.width,my=(e.clientY-r.top)*380/r.height;fruits.forEach(f=>{if(Math.abs(f.x+25-mx)<50&&Math.abs(f.y-25-my)<50&&!f.cut){f.cut=1;for(let i=0;i<10;i++)parts.push({x:f.x+25,y:f.y-20,vx:-4+Math.random()*8,vy:-4+Math.random()*8});if(f.e=='💣'){beep(90,.5,'sawtooth',.25);score=Math.max(0,score-20);f.e='💥';speak('Oh No!',0.6,1);loseLife(mx,my+80)}else{let now=Date.now();combo=now-comboT<700?combo+1:1;comboT=now;let pts=(combo>=3?30:combo==2?20:10)*(save.double>0?2:1);count++;score+=pts;beep(500+combo*150,.12,'triangle',.2);navigator.vibrate&&navigator.vibrate(30);pop(combo>1?'🔥COMBO +'+pts:'+'+pts,mx,my+70);if(combo==4)speak('Amazing!',1.5,1.1);if(combo>=6)speak('Unbelievable!',1.6,1.15);if(Math.random()<.15)addCoins(5,mx,my+110);f.e='💥'}update();if(count>=taskOf(round)&&lives>0){if(save.double>0)save.double--;if(save.slow>0)save.slow--;done()}}})}}
 function fruitLoop(){clearInterval(timer);let c=document.getElementById('c');if(!c)return;let x=c.getContext('2d');
  let slow=save.slow>0?.5:1,spawn=Math.min(.20,.035+round*.012)*slow,speed=Math.min(5,round*.35)*slow,bomb=Math.min(.28,.06+round*.015);
  timer=setInterval(()=>{if(paused)return;
   if(Math.random()<spawn){let e=Math.random()<bomb?'💣':['🍉','🍎','🍌','🍊','🍓','🍍','⭐'][Math.floor(Math.random()*7)];fruits.push({x:20+Math.random()*280,y:390,vx:-2.5+Math.random()*5,vy:-8.5-speed-Math.random()*3,e:e})}
   x.clearRect(0,0,340,380);
-  fruits.forEach(f=>{f.x+=f.vx;f.y+=f.vy;f.vy+=(.22+round*.012)*slow;x.font='54px Arial';x.fillText(f.e,f.x,f.y);if(f.y>420&&!f.cut&&f.e!='💣'&&!f.missed){f.missed=1;loseLife(f.x,300)}});
+  fruits.forEach(f=>{f.x+=f.vx;f.y+=f.vy;f.vy+=(.22+round*.012)*slow;x.font='54px Arial';x.fillText(f.e,f.x,f.y);if(f.y>420&&!f.cut&&f.e!='💣'&&!f.missed){f.missed=1;speak('Missed!',0.7,1);loseLife(f.x,300)}});
   parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.3;x.font='18px Arial';x.fillText('✨',p.x,p.y)});
   parts=parts.filter(p=>p.y<400);fruits=fruits.filter(f=>f.y<450)},30)}
-function startMouse(n){mode='mouse';selected='mouse';if(n){save.mr=1;save.ms=0;save.mc=0}round=save.mr;score=save.ms;count=save.mc;nav('box');title.innerText='🐭 Mouse Catch 3D';paused=false;pauseMenu.style.display='none';game.innerHTML='<p>Level '+round+' khatam karo, 🪙 '+(50+round*10)+' kamao!</p>';for(let i=0;i<9;i++){let d=document.createElement('div');d.className='hole';d.onclick=e=>{if(paused||!d.innerText||d.innerText=='💫')return;let star=d.innerText=='⭐';count++;score+=(star?50:10)*(save.double>0?2:1);beep(star?1200:800,.15,'triangle',.2);navigator.vibrate&&navigator.vibrate(star?80:30);pop(star?'⭐+50':'+10',e.clientX-40,e.clientY-60);if(Math.random()<.15)addCoins(5,e.clientX-40,e.clientY-20);d.innerText='💫';update();if(count>=taskOf(round)){if(save.double>0)save.double--;if(save.slow>0)save.slow--;done()}};game.appendChild(d)}update();mouseLoop()}
+function startMouse(n){mode='mouse';selected='mouse';if(n){save.mr=1;save.ms=0;save.mc=0}round=save.mr;score=save.ms;count=save.mc;almostSaid=false;nav('box');title.innerText='🐭 Mouse Catch 3D';paused=false;pauseMenu.style.display='none';game.innerHTML='<p>Level '+round+' khatam karo, 🪙 '+(50+round*10)+' kamao!</p>';for(let i=0;i<9;i++){let d=document.createElement('div');d.className='hole';d.onclick=e=>{if(paused||!d.innerText||d.innerText=='💫')return;let star=d.innerText=='⭐';count++;score+=(star?50:10)*(save.double>0?2:1);beep(star?1200:800,.15,'triangle',.2);navigator.vibrate&&navigator.vibrate(star?80:30);pop(star?'⭐+50':'+10',e.clientX-40,e.clientY-60);if(star)speak('Golden Star!',1.5,1.1);if(Math.random()<.15)addCoins(5,e.clientX-40,e.clientY-20);d.innerText='💫';update();if(count>=taskOf(round)){if(save.double>0)save.double--;if(save.slow>0)save.slow--;done()}};game.appendChild(d)}update();mouseLoop()}
 function mouseLoop(){clearInterval(timer);let speed=Math.max(340,1100-round*70)*(save.slow>0?1.6:1);
  timer=setInterval(()=>{if(paused)return;let hs=document.querySelectorAll('.hole');hs.forEach(h=>h.innerText='');let n=round>=8?3:round>=4?2:1;for(let i=0;i<n;i++)hs[Math.floor(Math.random()*9)].innerText=Math.random()<.12?'⭐':'🐭'},speed)}
  </script>
