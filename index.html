@@ -1,37 +1,53 @@
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <style>
-body{font-family:Arial;text-align:center;background:linear-gradient(#29b6f6,#7e57c2);color:#fff;margin:0;padding:10px}
-button{font-size:22px;padding:15px 25px;margin:8px;border:0;border-radius:20px;background:#ffca28;font-weight:bold}
-#box{background:#fff3;color:#fff;border-radius:20px;padding:10px;min-height:420px}
-canvas{background:linear-gradient(#81d4fa,#ce93d8);border-radius:20px;touch-action:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:Arial;text-align:center;background:linear-gradient(#29b6f6,#7e57c2);color:#fff;margin:0;padding:12px;min-height:100vh}
+button{font-size:20px;padding:16px 22px;margin:7px;border:0;border-radius:18px;background:#ffca28;font-weight:bold;width:90%;max-width:340px;box-shadow:0 4px 0 #c49000}
+button:active{transform:translateY(3px);box-shadow:none}
+.small{width:44%;font-size:17px;padding:13px 5px}
+#box{background:#fff3;border-radius:20px;padding:10px;min-height:480px;position:relative}
+canvas{background:linear-gradient(#81d4fa,#ce93d8);border-radius:20px;touch-action:none;width:100%;max-width:360px}
 .hole{display:inline-block;width:30%;height:95px;font-size:58px;background:#8d6e63;border-radius:50%;margin:4px;line-height:95px}
+#pauseMenu{display:none;position:absolute;inset:0;background:#000a;border-radius:20px;padding-top:90px;z-index:5}
+.bar{background:#0005;border-radius:14px;padding:8px;margin:6px}
 </style>
 <h1>🎮 HSK Games</h1>
 <div id="menu">
-<button onclick="startFruit()">🍉 Fruit Slice 3D</button><br>
-<button onclick="startMouse()">🐭 Mouse Catch 3D</button>
+<h3>🍉 Fruit Slice 3D</h3>
+<button onclick="startFruit(false)">▶ Continue</button><br>
+<button onclick="startFruit(true)">🆕 New Game</button>
+<h3>🐭 Mouse Catch 3D</h3>
+<button onclick="startMouse(false)">▶ Continue</button><br>
+<button onclick="startMouse(true)">🆕 New Game</button>
 <p id="save"></p>
 </div>
 <div id="box" style="display:none">
-<h2 id="title"></h2>
-<p><b id="info"></b></p>
+<div id="pauseMenu"><h2>⏸ Paused</h2>
+<button onclick="resumeGame()">▶ Resume</button><br>
+<button onclick="restartGame()">🔄 Restart Round</button><br>
+<button onclick="goMenu()">🏠 Main Menu</button></div>
+<h2 id="title"></h2><div class="bar"><b id="info"></b></div>
 <div id="game"></div>
-<button onclick="pauseGame()" id="pauseBtn">⏸ Pause</button>
-<button onclick="goMenu()">🏠 Menu</button>
+<button class="small" onclick="pauseGame()">⏸ Pause</button>
+<button class="small" onclick="goMenu()">⬅ Back</button>
 </div>
 <script>
-let save=JSON.parse(localStorage.getItem('hsk')||'{"fr":1,"mr":1,"fs":0,"ms":0}');
+let save=JSON.parse(localStorage.getItem('hsk2')||'{"fr":1,"mr":1,"fs":0,"ms":0,"fc":0,"mc":0}');
 let mode='',paused=false,timer=null,fruits=[],count=0,score=0,round=1;
 let fruitTask=[0,10,20,30,40],mouseTask=[0,10,15,20,25];
-function store(){localStorage.setItem('hsk',JSON.stringify(save));showSave()}
-function showSave(){document.getElementById('save').innerText='Fruit Round '+save.fr+' | Mouse Round '+save.mr}
-showSave();
-function openBox(t){menu.style.display='none';box.style.display='block';title.innerText=t;paused=false;pauseBtn.innerText='⏸ Pause'}
-function goMenu(){clearInterval(timer);mode='';box.style.display='none';menu.style.display='block';store()}
-function pauseGame(){paused=!paused;pauseBtn.innerText=paused?'▶ Resume':'⏸ Pause';if(!paused&&mode=='mouse')mouseLoop();if(paused)clearInterval(timer)}
-function update(){let task=mode=='fruit'?fruitTask[round]:mouseTask[round];info.innerText='Round '+round+' | Score '+score+' | Task '+count+'/'+task}
-function done(){clearInterval(timer);alert('🎉 Round Complete!');round++;if(round>4)round=4;count=0;if(mode=='fruit'){save.fr=round;save.fs=score;startFruit()}else{save.mr=round;save.ms=score;startMouse()}store()}
-function startFruit(){mode='fruit';round=save.fr;score=save.fs;count=0;openBox('🍉 Fruit Slice 3D');game.innerHTML='<canvas id="c" width="340" height="380"></canvas><p>Swipe to cut fruits! Avoid 💣</p>';update();fruits=[];let c=document.getElementById('c'),x=c.getContext('2d');clearInterval(timer);timer=setInterval(()=>{if(paused)return;if(Math.random()<.06)fruits.push({x:30+Math.random()*280,y:390,vx:-2+Math.random()*4,vy:-9-Math.random()*3,e:['🍉','🍎','🍌','🍊','🍓','⭐','💣'][Math.floor(Math.random()*7)]});x.clearRect(0,0,340,380);fruits.forEach(f=>{f.x+=f.vx;f.y+=f.vy;f.vy+=.25;x.font='52px Arial';x.fillText(f.e,f.x,f.y)});fruits=fruits.filter(f=>f.y<430)},30);c.onpointermove=e=>{if(paused)return;let r=c.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;fruits.forEach(f=>{if(Math.abs(f.x+25-mx)<45&&Math.abs(f.y-25-my)<45&&!f.cut){f.cut=1;f.e='💥';if(f.e=='💣')score-=20;else{count++;score+=10}update();save.fs=score;store();if(count>=fruitTask[round])done()}})}}
-function startMouse(){mode='mouse';round=save.mr;score=save.ms;count=0;openBox('🐭 Mouse Catch 3D');game.innerHTML='';for(let i=0;i<9;i++){let d=document.createElement('div');d.className='hole';d.onclick=()=>{if(paused||!d.innerText)return;count++;score+=d.innerText=='⭐'?50:10;d.innerText='💫';update();save.ms=score;store();if(count>=mouseTask[round])done()};game.appendChild(d)}update();mouseLoop()}
-function mouseLoop(){clearInterval(timer);timer=setInterval(()=>{if(paused)return;document.querySelectorAll('.hole').forEach(h=>h.innerText='');let h=document.querySelectorAll('.hole')[Math.floor(Math.random()*9)];h.innerText=Math.random()<.1?'⭐':'🐭'},900-round*120)}
-</script>
+function store(){if(mode=='fruit'){save.fr=round;save.fs=score;save.fc=count}if(mode=='mouse'){save.mr=round;save.ms=score;save.mc=count}localStorage.setItem('hsk2',JSON.stringify(save));showSave()}
+function showSave(){saveEl.innerText='Fruit: Round '+save.fr+' Task '+save.fc+'/'+fruitTask[save.fr]+' | Mouse: Round '+save.mr+' Task '+save.mc+'/'+mouseTask[save.mr]}
+let saveEl=document.getElementById('save');showSave();
+function openBox(t){menu.style.display='none';box.style.display='block';title.innerText=t;paused=false;pauseMenu.style.display='none'}
+function goMenu(){store();clearInterval(timer);mode='';box.style.display='none';menu.style.display='block';showSave()}
+function pauseGame(){if(!mode)return;paused=true;pauseMenu.style.display='block';clearInterval(timer);store()}
+function resumeGame(){paused=false;pauseMenu.style.display='none';if(mode=='fruit')fruitLoop();if(mode=='mouse')mouseLoop()}
+function restartGame(){count=0;store();paused=false;pauseMenu.style.display='none';if(mode=='fruit')startFruit(false);else startMouse(false)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode&&!paused)pauseGame()});
+function update(){let task=mode=='fruit'?fruitTask[round]:mouseTask[round];info.innerText='Round '+round+' | Score '+score+' | Task '+count+'/'+task;store()}
+function done(){clearInterval(timer);alert('🎉 Round Complete!');round=Math.min(4,round+1);count=0;store();if(mode=='fruit')startFruit(false);else startMouse(false)}
+function startFruit(isNew){mode='fruit';if(isNew){save.fr=1;save.fs=0;save.fc=0}round=save.fr;score=save.fs;count=save.fc;openBox('🍉 Fruit Slice 3D');game.innerHTML='<canvas id="c" width="340" height="380"></canvas><p>Ungli ghumao, phal kato! 💣 se bacho</p>';update();fruits=[];fruitLoop();let c=document.getElementById('c');c.onpointermove=e=>{if(paused)return;let r=c.getBoundingClientRect(),mx=(e.clientX-r.left)*340/r.width,my=(e.clientY-r.top)*380/r.height;fruits.forEach(f=>{if(Math.abs(f.x+25-mx)<48&&Math.abs(f.y-25-my)<48&&!f.cut){f.cut=1;if(f.e=='💣'){score=Math.max(0,score-20);f.e='💥'}else{count++;score+=10;f.e='💥'}update();if(count>=fruitTask[round])done()}})}}
+function fruitLoop(){clearInterval(timer);let c=document.getElementById('c');if(!c)return;let x=c.getContext('2d');timer=setInterval(()=>{if(paused)return;if(Math.random()<.07)fruits.push({x:20+Math.random()*280,y:390,vx:-2+Math.random()*4,vy:-9-Math.random()*3,e:['🍉','🍎','🍌','🍊','🍓','⭐','💣'][Math.floor(Math.random()*7)]});x.clearRect(0,0,340,380);fruits.forEach(f=>{f.x+=f.vx;f.y+=f.vy;f.vy+=.25;x.font='52px Arial';x.fillText(f.e,f.x,f.y)});fruits=fruits.filter(f=>f.y<430)},30)}
+function startMouse(isNew){mode='mouse';if(isNew){save.mr=1;save.ms=0;save.mc=0}round=save.mr;score=save.ms;count=save.mc;openBox('🐭 Mouse Catch 3D');game.innerHTML='';for(let i=0;i<9;i++){let d=document.createElement('div');d.className='hole';d.onclick=()=>{if(paused||!d.innerText||d.innerText=='💫')return;count++;score+=d.innerText=='⭐'?50:10;d.innerText='💫';update();if(count>=mouseTask[round])done()};game.appendChild(d)}update();mouseLoop()}
+function mouseLoop(){clearInterval(timer);timer=setInterval(()=>{if(paused)return;let hs=document.querySelectorAll('.hole');hs.forEach(h=>h.innerText='');hs[Math.floor(Math.random()*9)].innerText=Math.random()<.1?'⭐':'🐭'},950-round*130)}
+  </script>
