@@ -1,65 +1,7 @@
 <!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>HSK Cricket 3D</title>
-<style>body{margin:0;overflow:hidden;font-family:Arial;background:#87ceeb}
+<style>body{margin:0;overflow:hidden;font-family:Arial}
 #ui{position:fixed;top:0;left:0;right:0;text-align:center;color:#fff;text-shadow:2px 2px 4px #000;z-index:2}
-#score{font-size:26px;font-weight:bold;padding:8px}
-#msg{font-size:22px;font-weight:bold;color:yellow}
-#shot{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);font-size:28px;font-weight:bold;padding:18px 55px;border:0;border-radius:50px;background:#ff5722;color:#fff;z-index:2}
-#shot:active{background:#d84315}</style></head><body>
-<div id="ui"><div id="score">HSK Cricket 3D 🏏 Score: 0/0 | Balls: 0</div><div id="msg">Bowler aa raha hai, tayyar raho!</div></div>
-<button id="shot">🏏 SHOT</button>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>
-let scene=new THREE.Scene();scene.background=new THREE.Color(0x87ceeb);
-let cam=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,200);
-cam.position.set(0,4,13);cam.lookAt(0,1,-10);
-let ren=new THREE.WebGLRenderer();ren.setSize(innerWidth,innerHeight);document.body.appendChild(ren.domElement);
-scene.add(new THREE.AmbientLight(0xffffff,.9));
-let sun=new THREE.DirectionalLight(0xffffff,.7);sun.position.set(10,20,10);scene.add(sun);
-function box(w,h,d,c,x,y,z){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);scene.add(m);return m}
-box(80,.1,90,0x2e9e44,0,0,-20);
-box(4,.15,24,0xd9b380,0,.08,-2);
-for(let i=-1;i<2;i++){box(.12,1,.12,0xffeb3b,i*.35,.5,7);box(.12,1,.12,0xffeb3b,i*.35,.5,-11)}
-for(let i=0;i<14;i++){let x=(i%2?1:-1)*(10+Math.random()*18),z=-35+Math.random()*45;
-box(1,3,1,0x6d4c41,x,1.5,z);
-let s=new THREE.Mesh(new THREE.SphereGeometry(2.2,10,10),new THREE.MeshLambertMaterial({color:0x1b7a35}));
-s.position.set(x,4.5,z);scene.add(s)}
-for(let i=0;i<10;i++)box(6,4+Math.random()*5,4,[0xffcc80,0x90caf9,0xf48fb1,0xfff59d][i%4],-32+i*7,3,-48);
-function man(c,x,z){let g=new THREE.Group();
-let b=new THREE.Mesh(new THREE.CylinderGeometry(.35,.45,1.2,10),new THREE.MeshLambertMaterial({color:c}));b.position.y=1.1;g.add(b);
-let h=new THREE.Mesh(new THREE.SphereGeometry(.35,12,12),new THREE.MeshLambertMaterial({color:0xffc79a}));h.position.y=2;g.add(h);
-let cap=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.18,12),new THREE.MeshLambertMaterial({color:0x1565c0}));cap.position.y=2.3;g.add(cap);
-g.position.set(x,0,z);scene.add(g);return g}
-let batMan=man(0x1565c0,.8,6.2);
-let bat=box(.18,1.5,.3,0xd7a86a,.1,.8,5.7);bat.rotation.z=.5;
-let bowler=man(0xc62828,0,-20);
-let ball=new THREE.Mesh(new THREE.SphereGeometry(.22,14,14),new THREE.MeshLambertMaterial({color:0xd50000}));
-ball.position.set(0,1.8,-18);scene.add(ball);
-let score=0,wkts=0,balls=0,state="run",t=0,vx=0,vy=0,vz=0,swing=0;
-let scoreEl=document.getElementById("score"),msg=document.getElementById("msg");
-function show(){scoreEl.textContent="HSK Cricket 3D 🏏 Score: "+score+"/"+wkts+" | Balls: "+balls}
-function reset(){state="run";t=0;bowler.position.set(0,0,-20);ball.position.set(0,1.8,-18);bat.rotation.z=.5;
-msg.textContent=wkts>=3?"Game Khatam! Score "+score:"Bowler aa raha hai, tayyar raho!"}
-document.getElementById("shot").onclick=function(){
-if(state!="ball")return;swing=1;
-let d=ball.position.z;
-if(d>3.4&&d<6.2){let perfect=d>4.4&&d<5.6;let r=perfect?6:(Math.random()<.5?4:2);
-score+=r;balls++;state="hit";vx=(Math.random()-.5)*10;vy=perfect?11:7;vz=-16;
-msg.textContent=perfect?"CHHAKKA! 🔥 Ball stadium se bahir!":"CHAUKA! 👏 Kya shot hai!";if(r==2)msg.textContent="2 run mil gaye 👍"}
-else if(d>=6.2){balls++;wkts++;state="wait";t=0;msg.textContent="OUT! 😱 Der kar di, bowled!"}
-else{msg.textContent="Jaldi kar di! Ball abhi door hai 😅";return}
-show()};
-function animate(){requestAnimationFrame(animate);t+=.016;
-if(swing>0){swing-=.08;bat.rotation.z=.5-swing*2.4}
-if(state=="run"&&wkts<3){bowler.position.z+=.14;bowler.position.y=Math.abs(Math.sin(t*14))*.18;
-ball.position.set(.4,1.8+bowler.position.y,bowler.position.z+1);
-if(bowler.position.z>=-12){state="ball";msg.textContent="Ball aa gayi, SHOT dabao!"}}
-else if(state=="ball"){ball.position.z+=.34;ball.position.y=1.6-Math.abs(ball.position.z+2)*.08;
-if(ball.position.y<.25)ball.position.y=.25;
-if(ball.position.z>7.4){balls++;wkts++;state="wait";t=0;msg.textContent="OUT! 😱 Ball nikal gayi, stumps ur gaye!";show()}}
-else if(state=="hit"){ball.position.x+=vx*.03;ball.position.y+=vy*.03;ball.position.z+=vz*.03;vy-=.35;
-if(t>0&&ball.position.y<0){state="wait";t=0}}
-else if(state=="wait"){if(t>1.6)reset()}
-ren.render(scene,cam)}
-show();animate();
-</script></body></html>
+#score{font-size:24px;font-weight:bold;padding:8px;background:rgba(0,0,0,.35)}
+#msg{font-size:23px;font-weight:bold;color:yellow;padding:5px}
+#btns{position:fixed;bottom:20px;left:0;right:0;display:flex;justify-content:center;gap:12px;z-index
