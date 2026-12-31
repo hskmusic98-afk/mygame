@@ -5,58 +5,90 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{font-family:Arial;text-align:center;background:linear-gradient(#29b6f6,#7e57c2);color:#fff;margin:0;padding:14px;min-height:100vh}
+body.night{background:linear-gradient(#0d0d2b,#1a0533)}
 button{font-size:20px;padding:17px;margin:7px;border:0;border-radius:18px;background:#ffca28;font-weight:bold;width:92%;max-width:340px;box-shadow:0 4px 0 #c49000}
 button:active{transform:translateY(3px);box-shadow:none}
-.big{font-size:26px;padding:26px 10px}.small{width:44%;font-size:17px;padding:13px 5px}
+.big{font-size:26px;padding:22px 10px}.small{width:44%;font-size:17px;padding:13px 5px}
+.lvl{width:64px;height:64px;padding:2px;font-size:17px;border-radius:16px;line-height:1.1}
+.lvl small{font-size:10px;display:block}.lvl.done{background:#a5d6a7}.lvl.now{background:#69f0ae;outline:3px solid #fff}
 .screen{display:none}.on{display:block}
 #box{background:#fff3;border-radius:20px;padding:10px;min-height:520px;position:relative;overflow:hidden}
 canvas{background:linear-gradient(#81d4fa,#ce93d8);border-radius:20px;touch-action:none;width:100%;max-width:360px}
+body.night canvas{background:linear-gradient(#141e46,#311b5e)}
 .hole{display:inline-block;width:30%;height:95px;font-size:58px;background:#8d6e63;border-radius:50%;margin:4px;line-height:95px}
 #pauseMenu{display:none;position:absolute;inset:0;background:#000b;border-radius:20px;padding-top:70px;z-index:5}
 .bar{background:#0005;border-radius:14px;padding:9px;margin:6px;text-align:left}
+.progress{background:#0007;border-radius:14px;padding:12px;margin:8px;font-size:18px;line-height:1.6}
 #coinsBar{background:#0007;border-radius:30px;padding:8px 18px;display:inline-block;font-size:20px;font-weight:bold;color:#ffeb3b;margin:5px}
 .pop{position:absolute;font-size:26px;font-weight:bold;color:#ffeb3b;pointer-events:none;animation:up .8s forwards;z-index:9;text-shadow:2px 2px #000}
 @keyframes up{to{transform:translateY(-70px);opacity:0}}
 .shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-/* WINNER / GAME OVER wali bari screen */
-#result{display:none;position:fixed;inset:0;z-index:99;padding:60px 15px;text-align:center}
-#result.win{background:linear-gradient(#ffb300,#ff5722)}
-#result.lose{background:linear-gradient(#212121,#4a0000)}
+#result{display:none;position:fixed;inset:0;z-index:99;padding:40px 15px;text-align:center;overflow:auto}
+#result.win{background:linear-gradient(#ffb300,#ff5722)}#result.lose{background:linear-gradient(#212121,#4a0000)}
 #result h1{font-size:44px;margin:10px 0;text-shadow:3px 3px #000;animation:zoom .6s}
-#result h2{font-size:28px;margin:5px}
-#result p{font-size:20px}
+#result h2{font-size:28px;margin:5px}#result p{font-size:20px}
 @keyframes zoom{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
 .confetti{position:absolute;font-size:30px;animation:fall 2.5s linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+#wheel{width:260px;height:260px;border-radius:50%;margin:15px auto;font-size:22px;font-weight:bold;color:#000;
+background:conic-gradient(#ff5252 0 45deg,#ffca28 45deg 90deg,#69f0ae 90deg 135deg,#40c4ff 135deg 180deg,#e040fb 180deg 225deg,#ff9800 225deg 270deg,#76ff03 270deg 315deg,#ffd740 315deg 360deg);
+display:flex;align-items:center;justify-content:center;border:8px solid #fff;transition:transform 4s cubic-bezier(.1,.8,.2,1)}
 </style>
 
-<div id="result">
-<div id="resultEmoji" style="font-size:90px">🏆</div>
-<h1 id="resultTitle">YOU ARE THE WINNER</h1>
-<h2 id="resultSub">Congratulations!</h2>
+<div id="result"><div id="resultEmoji" style="font-size:80px">🏆</div>
+<h1 id="resultTitle">YOU ARE THE WINNER</h1><h2 id="resultSub">Congratulations!</h2>
 <p id="resultInfo"></p>
+<button id="reviveBtn" onclick="revive()" style="display:none;background:#69f0ae">💚 🪙50 de kar Zinda ho jao</button><br>
 <button id="resultBtn" onclick="resultNext()">▶ Next Level</button><br>
-<button onclick="resultMenu()">🏠 Main Menu</button>
-</div>
+<button onclick="challengeFriend()">👑 Dost ko Challenge</button><br>
+<button onclick="resultMenu()">🏠 Main Menu</button></div>
 
 <div id="coinsBar">🪙 0</div>
-<div id="home" class="screen on"><h1>🎮 HSK Games</h1><p>Game chuno</p>
-<button class="big" onclick="openGame('fruit')">🍉<br>Fruit Slice 3D</button><br>
-<button class="big" onclick="openGame('mouse')">🐭<br>Mouse Catch 3D</button><br>
+<div id="home" class="screen on"><h1>🎮 HSK Games</h1>
+<div class="progress" id="playerInfo"></div>
+<div class="progress" id="missionInfo"></div>
+<button class="big" onclick="openGame('fruit')">🍉<br>Fruit Slice 3D</button>
+<div class="progress" id="fruitProgress"></div>
+<button class="big" onclick="openGame('mouse')">🐭<br>Mouse Catch 3D</button>
+<div class="progress" id="mouseProgress"></div>
+<button class="big" onclick="openGame('balloon')">🎈<br>Balloon Pop 3D</button>
+<div class="progress" id="balloonProgress"></div>
+<button onclick="nav('wheelScreen')" style="background:#e040fb;color:#fff">🎡 Qismat ka Pahiya</button><br>
+<button onclick="showBadges()">🏅 Mere Badge</button><br>
 <button onclick="showTrophy()">🏆 Trophy / Inaam</button><br>
 <button onclick="nav('shop');showCoins()">🛒 Shop</button><br>
+<button onclick="dailyReward()">📅 Roz ka Inaam 🪙100</button><br>
+<button class="small" id="soundBtn" onclick="toggleSound()">🔊 Awaz: ON</button>
+<button class="small" id="musicBtn" onclick="toggleMusic()">🎵 Music: OFF</button><br>
+<button class="small" onclick="toggleNight()">🌙 Raat Mode</button>
+<button class="small" onclick="challengeFriend()">👑 Challenge</button><br>
+<button onclick="shareGame()" style="background:#25d366;color:#fff">📤 WhatsApp par Dost ko bhejo</button><br>
 <button onclick="installGame()" style="background:#69f0ae">📲 Install Game</button></div>
+
+<div id="badges" class="screen"><h1>🏅 Mere Badge</h1><div id="badgeList"></div><button onclick="goHome()">⬅ Back</button></div>
+<div id="wheelScreen" class="screen"><h1>🎡 Qismat ka Pahiya</h1><p>Roz ek baar ghumao!</p>
+<div style="font-size:36px">⬇️</div><div id="wheel">🎡<br>GHUMAO</div><p id="wheelMsg"></p>
+<button onclick="spinWheel()" style="background:#e040fb;color:#fff;font-size:24px">🎡 Ghumao!</button><br>
+<button onclick="goHome()">⬅ Back</button></div>
 <div id="trophy" class="screen"><h1>🏆 Inaam</h1><div id="trophyList"></div><button onclick="goHome()">⬅ Back</button></div>
 <div id="shop" class="screen"><h1>🛒 Shop</h1><div class="bar" id="shopInfo"></div>
 <button onclick="buy('life')">❤️ Extra Life<br>🪙 100</button><br>
 <button onclick="buy('slow')">🐌 Slow Mode (1 Level)<br>🪙 150</button><br>
 <button onclick="buy('double')">⭐ Double Score (1 Level)<br>🪙 200</button><br>
+<button onclick="buySword('fire')">🔥 Aag wali Talwaar<br>🪙 300</button><br>
+<button onclick="buySword('electric')">⚡ Bijli wali Talwaar<br>🪙 500</button><br>
+<button onclick="buySword('rainbow')">🌈 Rainbow Talwaar<br>🪙 800</button><br>
 <button onclick="goHome()">⬅ Back</button><p id="shopMsg"></p></div>
-<div id="detail" class="screen"><h1 id="dTitle"></h1><div class="bar" id="dInfo" style="text-align:center"></div>
-<button onclick="play(false)">▶ Resume / Continue</button><br>
-<button onclick="play(true)">🆕 New Game</button><br>
+
+<div id="detail" class="screen"><h1 id="dTitle"></h1>
+<div class="progress" id="dInfo"></div>
+<button id="continueBtn" onclick="play(false)" style="background:#69f0ae;font-size:22px">▶ Continue</button><br>
+<button onclick="play(true)">🆕 New Game (Shuru se)</button>
+<h3>🎯 Level Chuno</h3><p>Level bara = Speed tez 🔥</p>
+<div id="levelList"></div>
 <button onclick="showHelp()">❓ How to Play</button><br>
 <button onclick="goHome()">⬅ Back</button><p id="help"></p></div>
+
 <div id="box" class="screen">
 <div id="pauseMenu"><h2>⏸ Paused</h2>
 <button onclick="resumeGame()">▶ Resume</button><br>
@@ -69,83 +101,104 @@ canvas{background:linear-gradient(#81d4fa,#ce93d8);border-radius:20px;touch-acti
 <button class="small" onclick="pauseGame()">⬅ Back</button></div>
 
 <script>
-let deferredPrompt=null,welcomeDone=false,lastVoice=0,almostSaid=false,resultAction='next';
+let save=JSON.parse(localStorage.getItem('hsk3')||'{}');
+Object.assign(save,{fr:save.fr||1,mr:save.mr||1,br:save.br||1,fs:save.fs||0,ms:save.ms||0,bs:save.bs||0,fc:save.fc||0,mc:save.mc||0,bc:save.bc||0,coins:save.coins||0,life:save.life||0,slow:save.slow||0,double:save.double||0,mile:save.mile||[],name:save.name||'',best:save.best||0,lastDaily:save.lastDaily||'',sound:save.sound===undefined?1:save.sound,sword:save.sword||'white',lastSpin:save.lastSpin||'',missionDay:save.missionDay||'',missionCount:save.missionCount||0,missionDone:save.missionDone||0,totalCut:save.totalCut||0,streak:save.streak||0,lastPlay:save.lastPlay||''});
+let deferredPrompt=null,welcomeDone=false,lastVoice=0,almostSaid=false,resultAction='next',musicTimer=null,musicOn=false,freezeUntil=0,shield=false,trail=[];
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e});
 async function installGame(){if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null}else alert('📲 Upar ⋮ teen nukte dabao, phir "Add to Home screen" dabao!')}
-function speak(text,pitch,rate,force){
- let now=Date.now();if(!force&&now-lastVoice<1800)return;lastVoice=now;
+function shareGame(){window.open('https://wa.me/?text='+encodeURIComponent('🎮 HSK Games khelo! Level 100 tak inaam 🏆\nhttps://hskmusic98-afk.github.io/mygame/'),'_blank')}
+function challengeFriend(){window.open('https://wa.me/?text='+encodeURIComponent('👑 CHALLENGE!\nMain '+(save.name||'Player')+' hun.\n🍉 Level '+save.fr+' | 🐭 Level '+save.mr+' | 🎈 Level '+save.br+'\n🏆 Score: '+save.best+'\nTum aage ja kar dikhao!\nhttps://hskmusic98-afk.github.io/mygame/'),'_blank')}
+function toggleNight(){document.body.classList.toggle('night');speak(document.body.classList.contains('night')?'Night mode!':'Day mode!',1.1,1,true)}
+function toggleSound(){save.sound=save.sound?0:1;localStorage.setItem('hsk3',JSON.stringify(save));soundBtn.innerText=save.sound?'🔊 Awaz: ON':'🔇 Awaz: OFF';if(save.sound)speak('Sound on!',1.3,1,true);else speechSynthesis.cancel()}
+function toggleMusic(){musicOn=!musicOn;musicBtn.innerText=musicOn?'🎵 Music: ON':'🎵 Music: OFF';clearInterval(musicTimer);
+ if(musicOn){let notes=[262,330,392,523,392,330],i=0;musicTimer=setInterval(()=>{if(save.sound)beep(notes[i++%notes.length],.35,'sine',.05)},420)}}
+function dailyReward(){let today=new Date().toDateString();
+ if(save.lastDaily==today){alert('📅 Aaj ka inaam mil chuka hai!\nKal phir ana.');return}
+ save.lastDaily=today;addCoins(100);speak('Daily Reward! One hundred coins!',1.5,1,true);alert('📅🎉 🪙 +100 Coins!\nTotal: 🪙 '+save.coins)}
+let PRIZES=[10,50,100,25,500,75,200,'life'];
+function spinWheel(){let today=new Date().toDateString();
+ if(save.lastSpin==today){wheelMsg.innerText='😢 Aaj ghuma chuke ho! Kal phir ana.';return}
+ save.lastSpin=today;localStorage.setItem('hsk3',JSON.stringify(save));
+ let idx=Math.floor(Math.random()*8);wheel.style.transform='rotate('+(1800+idx*45+22)+'deg)';speak('Good luck!',1.4,1,true);
+ setTimeout(()=>{let p=PRIZES[idx];
+  if(p=='life'){save.life++;localStorage.setItem('hsk3',JSON.stringify(save));wheelMsg.innerText='🎉 ❤️ Extra Life mili!';speak('You won extra life!',1.5,1,true)}
+  else{addCoins(p);wheelMsg.innerText='🎉 🪙 '+p+' Coins! Total: 🪙 '+save.coins;speak('You won '+p+' coins!',1.5,1,true)}},4200)}
+function missionCheck(){let today=new Date().toDateString();
+ if(save.missionDay!=today){save.missionDay=today;save.missionCount=0;save.missionDone=0}
+ if(save.lastPlay!=today){let y=new Date(Date.now()-86400000).toDateString();save.streak=save.lastPlay==y?save.streak+1:1;save.lastPlay=today}
+ localStorage.setItem('hsk3',JSON.stringify(save))}
+function missionAdd(){missionCheck();save.totalCut++;if(!save.missionDone){save.missionCount++;
+ if(save.missionCount>=30){save.missionDone=1;addCoins(200);speak('Mission complete!',1.5,1,true);setTimeout(()=>alert('🎯🎉 Roz ka Kaam Poora!\n🪙 +200'),500)}}
+ localStorage.setItem('hsk3',JSON.stringify(save));showCoins()}
+function badgeData(){return [
+ {t:'🌱 Pehla Level',ok:Math.max(save.fr,save.mr,save.br)>1},
+ {t:'🍉 100 Phal/Ghubaray',ok:save.totalCut>=100},
+ {t:'🍉 500 Phal/Ghubaray',ok:save.totalCut>=500},
+ {t:'🪙 1000 Coins',ok:save.coins>=1000},
+ {t:'🔥 Level 10',ok:Math.max(save.fr,save.mr,save.br)>=10},
+ {t:'👑 Level 25',ok:Math.max(save.fr,save.mr,save.br)>=25},
+ {t:'🏆 1000 Score',ok:save.best>=1000},
+ {t:'📅 3 Din lagataar',ok:save.streak>=3},
+ {t:'💀 Level 50',ok:Math.max(save.fr,save.mr,save.br)>=50}]}
+function showBadges(){badgeList.innerHTML=badgeData().map(b=>'<div class="bar">'+(b.ok?'✅':'🔒')+' '+b.t+'</div>').join('');nav('badges')}
+function askName(){if(save.name)return;let n=prompt('👤 Tumhara naam kya hai?');if(n){save.name=n.trim();localStorage.setItem('hsk3',JSON.stringify(save));showCoins()}}
+function speak(text,pitch,rate,force){if(!save.sound)return;let now=Date.now();if(!force&&now-lastVoice<1800)return;lastVoice=now;
  try{speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.pitch=pitch;u.rate=rate;u.volume=1;
- let v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('en'));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}
-}
-function showResult(isWin,title,sub,info,btnText,action){
- resultAction=action;
- result.className=isWin?'win':'lose';result.style.display='block';
- resultEmoji.innerText=isWin?'🏆':'💀';
- resultTitle.innerText=title;resultSub.innerText=sub;resultInfo.innerHTML=info;resultBtn.innerText=btnText;
+ let v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('en'));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function showResult(isWin,title,sub,info,btnText,action){resultAction=action;result.className=isWin?'win':'lose';result.style.display='block';
+ resultEmoji.innerText=isWin?'🏆':'💀';resultTitle.innerText=title;resultSub.innerText=sub;resultInfo.innerHTML=info;resultBtn.innerText=btnText;
+ reviveBtn.style.display=isWin?'none':'inline-block';
  document.querySelectorAll('.confetti').forEach(e=>e.remove());
- if(isWin)for(let i=0;i<35;i++){let d=document.createElement('div');d.className='confetti';d.innerText=['🎉','⭐','🪙','🎊'][i%4];d.style.left=Math.random()*95+'%';d.style.top='-40px';d.style.animationDelay=(Math.random()*.8)+'s';result.appendChild(d)}
-}
-function resultNext(){result.style.display='none';if(resultAction=='next'){round++;count=0;almostSaid=false;store();play(false)}else{count=0;store();play(false)}}
+ if(isWin)for(let i=0;i<35;i++){let d=document.createElement('div');d.className='confetti';d.innerText=['🎉','⭐','🪙','🎊'][i%4];d.style.left=Math.random()*95+'%';d.style.top='-40px';d.style.animationDelay=(Math.random()*.8)+'s';result.appendChild(d)}}
+function revive(){if(save.coins<50){alert('😢 Coins kam hain! 🪙50 chahiye, tumhare paas '+save.coins);return}
+ save.coins-=50;localStorage.setItem('hsk3',JSON.stringify(save));result.style.display='none';lives=3;shield=true;
+ speak('You are back! Good luck!',1.4,1,true);update();
+ if(mode=='fruit'||mode=='balloon')fruitLoop();else mouseLoop()}
+function resultNext(){result.style.display='none';if(resultAction=='next')round++;count=0;almostSaid=false;store();play(false)}
 function resultMenu(){result.style.display='none';count=0;store();goHome()}
 if('speechSynthesis' in window)speechSynthesis.getVoices();
 
-let save=JSON.parse(localStorage.getItem('hsk3')||'{"fr":1,"mr":1,"fs":0,"ms":0,"fc":0,"mc":0,"coins":0,"life":0,"slow":0,"double":0,"mile":[]}');
-if(!save.mile)save.mile=[];
 let MILES=[{l:10,c:500,t:'🔥 Pro'},{l:25,c:1000,t:'👑 King'},{l:50,c:2500,t:'💀 Legend'},{l:75,c:5000,t:'🏆 Golden Trophy'},{l:100,c:10000,t:'🎉 100 LEVEL CHAMPION'}];
 let mode='',selected='',paused=false,timer=null,fruits=[],parts=[],count=0,score=0,round=1,screen='home',lives=3,maxLives=3,combo=0,comboT=0,audio=null;
 function taskOf(l){return 10+(l-1)*5}
-function rank(l){return l>=100?' 🎉CHAMPION':l>=75?' 🏆TROPHY':l>=50?' 💀LEGEND':l>=25?' 👑KING':l>=10?' 🔥PRO':l>=5?' ⚡FAST':''}
-function showCoins(){coinsBar.innerText='🪙 '+save.coins;shopInfo.innerText='Coins: 🪙 '+save.coins+' | ❤️x'+save.life+' 🐌x'+save.slow+' ⭐x'+save.double}
-function showTrophy(){let best=Math.max(save.fr,save.mr),html='<div class="bar" style="text-align:center">Sab se bara Level: <b>'+best+'</b></div>';
+function speedName(l){return l>=75?'💀Danger':l>=50?'👑King':l>=25?'⚡Super':l>=10?'🔥Fast':l>=5?'🏃Tez':l>=3?'🚶Normal':'🐌Slow'}
+function lvlOf(g){return g=='fruit'?save.fr:g=='mouse'?save.mr:save.br}
+function progressText(g){let l=lvlOf(g),c=g=='fruit'?save.fc:g=='mouse'?save.mc:save.bc,s=g=='fruit'?save.fs:g=='mouse'?save.ms:save.bs;
+ return '✅ <b>'+(l-1)+' Round Complete</b><br>⏸ Level '+l+' ('+speedName(l)+') par ruke ho'+(c>0?', Task '+c+'/'+taskOf(l):'')+'<br>⭐ Score: '+s}
+function showCoins(){missionCheck();coinsBar.innerText='🪙 '+save.coins;
+ playerInfo.innerHTML='👤 '+(save.name||'Player')+'<br>🔥 '+save.streak+' din se lagataar khel rahe ho<br>🏆 Best Score: '+save.best+'<br>🏅 Badge: '+badgeData().filter(b=>b.ok).length+'/'+badgeData().length;
+ missionInfo.innerHTML=save.missionDone?'🎯 Roz ka kaam: ✅ Poora!':'🎯 Roz ka kaam: 30 phal/choohay/ghubaray<br>'+save.missionCount+'/30, poora karo 🪙200 lo';
+ shopInfo.innerText='Coins: 🪙 '+save.coins+' | ❤️x'+save.life+' | Talwaar: '+save.sword;
+ fruitProgress.innerHTML=progressText('fruit');mouseProgress.innerHTML=progressText('mouse');balloonProgress.innerHTML=progressText('balloon');
+ soundBtn.innerText=save.sound?'🔊 Awaz: ON':'🔇 Awaz: OFF'}
+function showTrophy(){let best=Math.max(save.fr,save.mr,save.br),html='<div class="bar" style="text-align:center">Sab se bara Level: <b>'+best+'</b></div>';
  MILES.forEach(m=>{let got=save.mile.includes(m.l);html+='<div class="bar">'+(got?'✅':'🔒')+' <b>Level '+m.l+'</b> '+m.t+'<br>🪙 '+m.c+' Coins'+(got?' - Mil gaya!':' - Sirf '+(m.l-best)+' level baaki!')+'</div>'});
  trophyList.innerHTML=html;nav('trophy')}
 function addCoins(n,x,y){save.coins+=n;localStorage.setItem('hsk3',JSON.stringify(save));showCoins();if(x!==undefined)pop('🪙+'+n,x,y);beep(1400,.15,'triangle',.2)}
-function buy(w){let p={life:100,slow:150,double:200}[w];if(save.coins<p){shopMsg.innerText='😢 Coins kam hain! Chahiye 🪙'+p;speak('Not enough coins!',0.8,1);return}save.coins-=p;save[w]++;localStorage.setItem('hsk3',JSON.stringify(save));showCoins();speak('Thank you!',1.4,1);shopMsg.innerText='🎉 Mil gaya!'}
-history.pushState({},'');showCoins();
-function beep(f,d,t='sine',v=.15){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(audio.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.stop(audio.currentTime+d)}catch(e){}}
+function buy(w){let p={life:100,slow:150,double:200}[w];if(save.coins<p){shopMsg.innerText='😢 Coins kam hain! Chahiye 🪙'+p;return}save.coins-=p;save[w]++;localStorage.setItem('hsk3',JSON.stringify(save));showCoins();speak('Thank you!',1.4,1);shopMsg.innerText='🎉 Mil gaya!'}
+function buySword(s){let p={fire:300,electric:500,rainbow:800}[s];if(save.coins<p){shopMsg.innerText='😢 Coins kam hain! Chahiye 🪙'+p;return}
+ save.coins-=p;save.sword=s;localStorage.setItem('hsk3',JSON.stringify(save));showCoins();speak('New sword!',1.5,1,true);shopMsg.innerText='🗡️ Nayi talwaar mil gayi!'}
+history.pushState({},'');showCoins();setTimeout(askName,800);
+function beep(f,d,t='sine',v=.15){if(!save.sound)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(audio.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.stop(audio.currentTime+d)}catch(e){}}
 function pop(txt,x,y){let d=document.createElement('div');d.className='pop';d.innerText=txt;d.style.left=x+'px';d.style.top=y+'px';box.appendChild(d);setTimeout(()=>d.remove(),800)}
 function show(id){document.querySelectorAll('.screen').forEach(e=>e.classList.remove('on'));document.getElementById(id).classList.add('on');screen=id;showCoins()}
 function nav(id){show(id);history.pushState({},'')}
 window.onpopstate=()=>{if(result.style.display=='block'){resultMenu();history.pushState({},'')}else if(screen=='box'&&!paused){pauseGame();history.pushState({},'')}else if(screen=='box')exitToDetail();else if(screen!='home')goHome();else history.pushState({},'')};
-function store(){if(mode=='fruit'){save.fr=round;save.fs=score;save.fc=count}if(mode=='mouse'){save.mr=round;save.ms=score;save.mc=count}localStorage.setItem('hsk3',JSON.stringify(save));showCoins()}
-function openGame(g){if(!welcomeDone){welcomeDone=true;speak('Welcome to H S K Games!',1.2,0.95,true)}selected=g;beep(600,.08);help.innerText='';if(g=='fruit'){dTitle.innerText='🍉 Fruit Slice 3D';dInfo.innerText='Level '+save.fr+rank(save.fr)+' | Score '+save.fs+' | Task '+save.fc+'/'+taskOf(save.fr)}else{dTitle.innerText='🐭 Mouse Catch 3D';dInfo.innerText='Level '+save.mr+rank(save.mr)+' | Score '+save.ms+' | Task '+save.mc+'/'+taskOf(save.mr)}nav('detail')}
-function showHelp(){help.innerText='Level khatam karo, 🪙 Coins kamao! Level 10, 25, 50, 75, 100 par bara inaam 🏆'}
+function store(){if(mode=='fruit'){save.fr=round;save.fs=score;save.fc=count}if(mode=='mouse'){save.mr=round;save.ms=score;save.mc=count}if(mode=='balloon'){save.br=round;save.bs=score;save.bc=count}
+ if(score>save.best)save.best=score;localStorage.setItem('hsk3',JSON.stringify(save));showCoins()}
+function openGame(g){if(!welcomeDone){welcomeDone=true;speak('Welcome'+(save.name?', '+save.name:'')+'! To H S K Games!',1.2,0.95,true)}
+ selected=g;beep(600,.08);help.innerText='';let l=lvlOf(g);
+ dTitle.innerText=g=='fruit'?'🍉 Fruit Slice 3D':g=='mouse'?'🐭 Mouse Catch 3D':'🎈 Balloon Pop 3D';
+ dInfo.innerHTML=progressText(g);continueBtn.innerText='▶ Continue - Level '+l+' se aage khelo';
+ let html='';for(let i=1;i<=100;i++){let cls=i<l?'lvl done':i==l?'lvl now':'lvl',mark=i<l?'✅':i==l?'▶':'';
+  html+='<button class="'+cls+'" onclick="playLevel('+i+')">'+mark+i+'<small>'+speedName(i)+'</small></button>';if(i%10==0)html+='<br>'}
+ levelList.innerHTML=html;nav('detail')}
+function playLevel(l){speak('Level '+l,1.2,1,true);
+ if(selected=='fruit'){save.fr=l;save.fc=0}else if(selected=='mouse'){save.mr=l;save.mc=0}else{save.br=l;save.bc=0}
+ localStorage.setItem('hsk3',JSON.stringify(save));play(false)}
+function showHelp(){help.innerText=selected=='fruit'?'❄️ Barf 🛡️ Dhaal 💛 Sunehra phal':selected=='mouse'?'🐱 Billi se bacho! 🧀 Paneer 👑 Sunehra chooha':'🎈 Ghubaray pharo! ⚫ Kala ghubara mat pharna, 💛 sunehra = 🪙25'}
 function goHome(){store();clearInterval(timer);mode='';paused=false;pauseMenu.style.display='none';nav('home')}
 function exitToDetail(){store();clearInterval(timer);mode='';paused=false;pauseMenu.style.display='none';openGame(selected)}
-function usePowers(){maxLives=3;if(save.life>0){save.life--;maxLives=4}lives=maxLives;almostSaid=false}
-function play(n){beep(700,.08);selected=='fruit'?startFruit(n):startMouse(n);setTimeout(()=>speak('Get Ready... Go!',1.3,1.05,true),350)}
-function pauseGame(){if(!mode)return;paused=true;pauseMenu.style.display='block';clearInterval(timer);store();speak('Paused',0.9,0.9,true)}
-function resumeGame(){paused=false;pauseMenu.style.display='none';speak("Let's Go!",1.4,1.1,true);mode=='fruit'?fruitLoop():mouseLoop()}
-function restartGame(){count=0;usePowers();store();paused=false;pauseMenu.style.display='none';play(false)}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode&&!paused)pauseGame()});
-function update(){info.innerText='Level '+round+rank(round)+' | Score '+score+' | Task '+count+'/'+taskOf(round)+(mode=='fruit'?' | '+'❤️'.repeat(Math.max(0,lives)):'');store();
- if(!almostSaid&&taskOf(round)-count==3&&count>0){almostSaid=true;speak('Almost there! Come on!',1.4,1.1)}}
-function loseLife(x,y){lives--;navigator.vibrate&&navigator.vibrate(200);box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake');pop('💔',x||150,y||150);update();
- if(lives==1)setTimeout(()=>speak('Danger! One life left!',0.3,0.85,true),300);
- if(lives<=0){clearInterval(timer);navigator.vibrate&&navigator.vibrate([200,100,300]);
-  beep(110,.8,'sawtooth',.25);setTimeout(()=>beep(82,1,'sawtooth',.25),350);
-  showResult(false,'GAME OVER','You Lose!','Level '+round+'<br>Score: '+score+'<br>🪙 Coins: '+save.coins,'🔄 Try Again','retry');
-  setTimeout(()=>speak('Game Over!',0.1,0.6,true),400)}}
-function done(){clearInterval(timer);let reward=50+round*10;
- let mile=MILES.find(m=>m.l==round&&!save.mile.includes(m.l));
- if(mile){save.mile.push(mile.l);reward+=mile.c}
- addCoins(reward);navigator.vibrate&&navigator.vibrate([100,50,100]);
- [523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.35,'triangle',.22),i*160));
- let next=MILES.find(m=>m.l>round);
- showResult(true,'YOU ARE THE WINNER','🎉 Congratulations! 🎉',
-  'Level '+round+' Complete!<br>'+(mile?'🏆 BARA INAAM: '+mile.t+'<br>':'')+'🪙 +'+reward+' Coins mile!<br>Total Coins: 🪙 '+save.coins+(next?'<br><br>🏆 Agla inaam Level '+next.l+' par: 🪙 '+next.c:''),
-  '▶ Next Level '+(round+1),'next');
- setTimeout(()=>speak(mile?'Congratulations! You are the winner! You won a big prize!':'You are the winner! Congratulations!',1.5,0.95,true),600)}
-function startFruit(n){mode='fruit';selected='fruit';if(n){save.fr=1;save.fs=0;save.fc=0}round=save.fr;score=save.fs;count=save.fc;usePowers();combo=0;nav('box');title.innerText='🍉 Fruit Slice 3D';paused=false;pauseMenu.style.display='none';game.innerHTML='<canvas id="c" width="340" height="380"></canvas><p>Level '+round+' khatam karo, 🪙 '+(50+round*10)+' kamao!</p>';update();fruits=[];parts=[];fruitLoop();let c=document.getElementById('c');c.onpointermove=e=>{if(paused)return;let r=c.getBoundingClientRect(),mx=(e.clientX-r.left)*340/r.width,my=(e.clientY-r.top)*380/r.height;fruits.forEach(f=>{if(Math.abs(f.x+25-mx)<50&&Math.abs(f.y-25-my)<50&&!f.cut){f.cut=1;for(let i=0;i<10;i++)parts.push({x:f.x+25,y:f.y-20,vx:-4+Math.random()*8,vy:-4+Math.random()*8});if(f.e=='💣'){beep(90,.5,'sawtooth',.25);score=Math.max(0,score-20);f.e='💥';speak('Oh No!',0.6,1);loseLife(mx,my+80)}else{let now=Date.now();combo=now-comboT<700?combo+1:1;comboT=now;let pts=(combo>=3?30:combo==2?20:10)*(save.double>0?2:1);count++;score+=pts;beep(500+combo*150,.12,'triangle',.2);navigator.vibrate&&navigator.vibrate(30);pop(combo>1?'🔥COMBO +'+pts:'+'+pts,mx,my+70);if(combo==4)speak('Amazing!',1.5,1.1);if(combo>=6)speak('Unbelievable!',1.6,1.15);if(Math.random()<.15)addCoins(5,mx,my+110);f.e='💥'}update();if(count>=taskOf(round)&&lives>0){if(save.double>0)save.double--;if(save.slow>0)save.slow--;done()}}})}}
-function fruitLoop(){clearInterval(timer);let c=document.getElementById('c');if(!c)return;let x=c.getContext('2d');
- let slow=save.slow>0?.5:1,spawn=Math.min(.20,.035+round*.012)*slow,speed=Math.min(5,round*.35)*slow,bomb=Math.min(.28,.06+round*.015);
- timer=setInterval(()=>{if(paused)return;
-  if(Math.random()<spawn){let e=Math.random()<bomb?'💣':['🍉','🍎','🍌','🍊','🍓','🍍','⭐'][Math.floor(Math.random()*7)];fruits.push({x:20+Math.random()*280,y:390,vx:-2.5+Math.random()*5,vy:-8.5-speed-Math.random()*3,e:e})}
-  x.clearRect(0,0,340,380);
-  fruits.forEach(f=>{f.x+=f.vx;f.y+=f.vy;f.vy+=(.22+round*.012)*slow;x.font='54px Arial';x.fillText(f.e,f.x,f.y);if(f.y>420&&!f.cut&&f.e!='💣'&&!f.missed){f.missed=1;speak('Missed!',0.7,1);loseLife(f.x,300)}});
-  parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.3;x.font='18px Arial';x.fillText('✨',p.x,p.y)});
-  parts=parts.filter(p=>p.y<400);fruits=fruits.filter(f=>f.y<450)},30)}
-function startMouse(n){mode='mouse';selected='mouse';if(n){save.mr=1;save.ms=0;save.mc=0}round=save.mr;score=save.ms;count=save.mc;almostSaid=false;nav('box');title.innerText='🐭 Mouse Catch 3D';paused=false;pauseMenu.style.display='none';game.innerHTML='<p>Level '+round+' khatam karo, 🪙 '+(50+round*10)+' kamao!</p>';for(let i=0;i<9;i++){let d=document.createElement('div');d.className='hole';d.onclick=e=>{if(paused||!d.innerText||d.innerText=='💫')return;let star=d.innerText=='⭐';count++;score+=(star?50:10)*(save.double>0?2:1);beep(star?1200:800,.15,'triangle',.2);navigator.vibrate&&navigator.vibrate(star?80:30);pop(star?'⭐+50':'+10',e.clientX-40,e.clientY-60);if(star)speak('Golden Star!',1.5,1.1);if(Math.random()<.15)addCoins(5,e.clientX-40,e.clientY-20);d.innerText='💫';update();if(count>=taskOf(round)){if(save.double>0)save.double--;if(save.slow>0)save.slow--;done()}};game.appendChild(d)}update();mouseLoop()}
-function mouseLoop(){clearInterval(timer);let speed=Math.max(340,1100-round*70)*(save.slow>0?1.6:1);
- timer=setInterval(()=>{if(paused)return;let hs=document.querySelectorAll('.hole');hs.forEach(h=>h.innerText='');let n=round>=8?3:round>=4?2:1;for(let i=0;i<n;i++)hs[Math.floor(Math.random()*9)].innerText=Math.random()<.12?'⭐':'🐭'},speed)}
- </script>
+function usePowers(){maxLives=3;if(save.life>0){save.life--;maxLives=4}lives=maxLives;almostSaid=false;shield=false;freezeUntil=0;trail=[]}
+function play(n){beep(700,.08);selected=='mouse'?startMouse(n):startCanvas(n);setTimeout(()=>speak('Get Ready... Go!',1.3,1.05,true),350)}
+function pauseGame(){if(!mode)return;paused=true;pauseMenu.style.display='block';clearInterval(timer);store();speak('Paused',0
