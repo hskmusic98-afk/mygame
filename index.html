@@ -2,117 +2,29 @@
 <html lang="en"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GAME ZONE</title>
+<title>GAME ZONE - Play Free Games</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#7c3aed">
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#0b1026;color:#fff;padding:16px}
+body{margin:0;background:#0b1026;color:#fff;padding:14px}
 .top{display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:28px;font-weight:900}
-.logo span{color:#a78bfa}
-.coins{background:#1e293b;padding:10px 14px;border-radius:999px;font-weight:bold;color:#fbbf24}
-.hero{background:linear-gradient(135deg,#7c3aed,#db2777,#f59e0b);border-radius:24px;padding:22px;margin:18px 0;text-align:center}
-.hero h1{margin:0;font-size:30px}
-button{border:0;border-radius:999px;padding:13px 22px;font-weight:bold;font-size:16px;cursor:pointer}
+.logo{font-size:26px;font-weight:900}.logo span{color:#a78bfa}
+.coins{background:#1e293b;padding:9px 13px;border-radius:999px;font-weight:bold;color:#fbbf24}
+#install{display:none;width:100%;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;border:0;border-radius:16px;padding:16px;font-size:19px;font-weight:900;margin:14px 0 4px;cursor:pointer}
+.strip{background:linear-gradient(135deg,#7c3aed,#db2777,#f59e0b);border-radius:18px;padding:14px;margin:12px 0;display:flex;justify-content:space-between;align-items:center}
+.strip b{font-size:18px}
+button{border:0;border-radius:999px;padding:11px 18px;font-weight:bold;font-size:15px;cursor:pointer}
 .white{background:#fff;color:#7c3aed}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.box{background:#151b3d;border-radius:20px;padding:18px;text-align:center}
-.box div{font-size:44px}
-h2{margin:24px 0 12px}
-.card{background:#151b3d;border-radius:24px;padding:16px;margin-bottom:16px}
-.art{height:150px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:76px}
+#search{width:100%;padding:15px;border-radius:999px;border:0;font-size:16px;margin:4px 0 14px}
+h2{margin:6px 0 12px;font-size:22px}
+.card{background:#151b3d;border-radius:22px;padding:12px;margin-bottom:14px;display:flex;gap:14px;align-items:center}
+.art{width:96px;height:96px;flex:none;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:52px}
 .a1{background:linear-gradient(135deg,#dc2626,#7c3aed)}
 .a2{background:linear-gradient(135deg,#0891b2,#2563eb)}
 .a3{background:linear-gradient(135deg,#db2777,#f59e0b)}
-.play{background:#8b5cf6;color:#fff;width:100%}
-.tag{color:#fbbf24;font-weight:bold;font-size:13px}
-#game{display:none;background:#151b3d;border-radius:24px;padding:20px;margin-top:18px;text-align:center}
-input{padding:13px;border-radius:12px;border:0;font-size:18px;width:130px;text-align:center}
-#target{width:110px;height:110px;border-radius:50%;background:#ef4444;font-size:52px;margin:18px auto;display:flex;align-items:center;justify-content:center}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.mem{height:70px;font-size:32px;background:#334155;color:#fff;border-radius:14px}
-#wheel{width:190px;height:190px;border-radius:50%;margin:14px auto;display:flex;align-items:center;justify-content:center;font-size:64px;background:conic-gradient(#ef4444 0 25%,#f59e0b 0 50%,#22c55e 0 75%,#3b82f6 0);transition:transform 3s}
-</style></head>
-<body>
-<div class="top"><div class="logo">🎮 GAME <span>ZONE</span></div><div class="coins">🪙 <span id="coins">0</span></div></div>
-
-<div class="hero">
-<h1>🔥 Play. Win. Earn Coins!</h1>
-<p>Roz khelo, coins jeeto, best score banao</p>
-<button class="white" onclick="daily()">🎁 Daily Reward Lo</button>
-<p id="msg"></p>
-</div>
-
-<div class="row">
-<div class="box"><div>🎡</div><h3>Spin Wheel</h3><button class="white" onclick="showSpin()">Spin Karo</button></div>
-<div class="box"><div>🏆</div><h3>Best Score</h3><p id="best">0</p></div>
-</div>
-
-<div id="game"></div>
-
-<h2>🔥 Trending Games</h2>
-
-<div class="card"><div class="art a1">🎯</div><p class="tag">🔥 TRENDING</p><h3>Quick Click</h3><p>10 seconds me target ko zyada se zyada tap karo.</p><button class="play" onclick="quick()">▶ PLAY NOW</button></div>
-
-<div class="card"><div class="art a2">🔢</div><p class="tag">⭐ POPULAR</p><h3>Number Guess</h3><p>1 se 20 ke darmiyan secret number guess karo.</p><button class="play" onclick="guessGame()">▶ PLAY NOW</button></div>
-
-<div class="card"><div class="art a3">🧠</div><p class="tag">💎 NEW</p><h3>Memory Match</h3><p>Same walay cards mila kar coins jeeto.</p><button class="play" onclick="memory()">▶ PLAY NOW</button></div>
-
-<script>
-let coins=+localStorage.coins||500;
-let best=+localStorage.best||0;
-function save(){localStorage.coins=coins;localStorage.best=best;document.getElementById('coins').textContent=coins;document.getElementById('best').textContent=best}
-save();
-function add(n){coins+=n;save()}
-function daily(){
-let today=new Date().toDateString();
-if(localStorage.daily==today){msg.textContent='Aaj ka reward mil chuka hai, kal phir ana 😊';return}
-localStorage.daily=today;add(200);msg.textContent='🎉 200 coins mil gaye!';
-}
-let game=document.getElementById('game');
-function openGame(html){game.style.display='block';game.innerHTML=html;game.scrollIntoView({behavior:'smooth'})}
-function showSpin(){
-openGame('<h2>🎡 Spin Wheel</h2><div id="wheel">🎁</div><button class="white" onclick="spin()">SPIN</button><p id="spinMsg"></p>');
-}
-function spin(){
-let prizes=[50,100,20,200,10,150];
-let p=prizes[Math.floor(Math.random()*prizes.length)];
-let w=document.getElementById('wheel');
-w.style.transform='rotate('+(1440+Math.random()*720)+'deg)';
-setTimeout(()=>{add(p);spinMsg.textContent='🎉 Tum ne '+p+' coins jeetay!'},3100);
-}
-let score,time,timer;
-function quick(){
-score=0;time=10;
-openGame('<h2>🎯 Quick Click</h2><p>Time: <b id="t">10</b> | Score: <b id="s">0</b></p><div id="target" onclick="hit()">🎯</div>');
-clearInterval(timer);
-timer=setInterval(()=>{time--;t.textContent=time;if(time<=0){clearInterval(timer);if(score>best)best=score;add(score*2);save();openGame('<h2>🏆 Time Khatam!</h2><p>Score: '+score+'</p><p>🪙 '+(score*2)+' coins milay</p><button class="white" onclick="quick()">Phir Khelo</button>')}},1000);
-}
-function hit(){score++;s.textContent=score;target.style.transform='scale(.9)';setTimeout(()=>target.style.transform='scale(1)',80)}
-let secret,tries;
-function guessGame(){
-secret=Math.floor(Math.random()*20)+1;tries=0;
-openGame('<h2>🔢 Number Guess</h2><p>1 se 20 tak number likho</p><input id="num" type="number"><br><br><button class="white" onclick="checkGuess()">Guess Karo</button><p id="hint"></p>');
-}
-function checkGuess(){
-let n=+num.value;tries++;
-if(n==secret){let p=Math.max(20,120-tries*15);add(p);hint.textContent='🎉 Sahi! '+p+' coins milay'}
-else hint.textContent=n<secret?'⬆️ Bara number socho':'⬇️ Chota number socho';
-}
-let first=null,matched=0;
-function memory(){
-matched=0;first=null;
-let icons=['🍎','🍌','🍇','⭐','🍎','🍌','🍇','⭐'].sort(()=>Math.random()-.5);
-openGame('<h2>🧠 Memory Match</h2><p>Same cards milao</p><div class="grid">'+icons.map((x,i)=>'<button class="mem" data-v="'+x+'" onclick="flip(this)">?</button>').join('')+'</div><p id="memMsg"></p>');
-}
-function flip(b){
-if(b.textContent!='?')return;
-b.textContent=b.dataset.v;
-if(!first){first=b;return}
-if(first.dataset.v==b.dataset.v){matched++;first=null;if(matched==4){add(150);memMsg.textContent='🎉 Jeet gaye! 150 coins milay'}}
-else{let a=first;first=null;setTimeout(()=>{a.textContent='?';b.textContent='?'},700)}
-}
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
-</script>
-</body></html>
+.card h3{margin:2px 0;font-size:20px}.card p{margin:3px 0;color:#cbd5e1;font-size:14px}
+.tag{color:#fbbf24!important;font-weight:bold;font-size:12px!important}
+.play{background:#8b5cf6;color:#fff;margin-top:7px;padding:11px 26px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.box
