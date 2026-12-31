@@ -61,3 +61,18 @@ let bowler=player(0xc62828,0xffffff,false);bowler.position.set(0,0,-24);
 let keeper=player(0x1565c0,0x0d47a1,true);keeper.position.set(0,-.35,9.5);keeper.rotation.y=Math.PI;
 let ball=new THREE.Mesh(new THREE.SphereGeometry(.21,14,14),mat(0xd50000));scene.add(ball);
 let score=0,wkts=0,balls=0,state="run",t=0,vx=0,vy=0,vz
+let scoreEl=document.getElementById("score"),msg=document.getElementById("msg");
+function show(){scoreEl.textContent="🏏 HSK Cricket | Score: "+score+"/"+wkts+" | Balls: "+balls}
+function cheer(big){try{let ac=new(window.AudioContext||window.webkitAudioContext)();
+for(let i=0;i<(big?26:10);i++){let o=ac.createOscillator(),g=ac.createGain();
+o.frequency.value=500+Math.random()*700;g.gain.value=.05;
+o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+i*.05);o.stop(ac.currentTime+i*.05+.25)}}catch(e){}}
+function reset(){state="run";t=0;bowler.position.set(0,0,-24);batG.rotation.z=.45;
+msg.textContent=wkts>=3?"Game khatam! Score "+score+" 🏆":"Bowler aa raha hai..."}
+function shot(d){if(state!="ball")return;dir=d;swing=1;let z=ball.position.z;
+if(z>2.2&&z<6.4){let perfect=z>3.8&&z<5.4;let r=perfect?6:(Math.random()<.55?4:1);
+score+=r;balls++;state="hit";t=0;vx=d*(perfect?13:9);vy=perfect?12:6;vz=perfect?-15:-11;
+msg.textContent=perfect?"CHHAKKA! 🔥 Ball crowd me gayi!":(r==4?"CHAUKA! 👏":"1 run 👍");cheer(perfect)}
+else if(z>=6.4){balls++;wkts++;state="wait";t=0;msg.textContent="OUT! 😱 Der kar di!"}
+else{msg.textContent="Bohat jaldi! Ball paas ane do 😅";return}
+show()}
