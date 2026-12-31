@@ -60,3 +60,4 @@ batsman.userData.armR.rotation.x=-.9;batsman.userData.armL.rotation.x=-.9;
 let bowler=player(0xc62828,0xffffff,false);bowler.position.set(0,0,-24);
 let keeper=player(0x1565c0,0x0d47a1,true);keeper.position.set(0,-.35,9.5);keeper.rotation.y=Math.PI;
 let ball=new THREE.Mesh(new THREE.SphereGeometry(.21,14,14),mat(0xd50000));scene.add(ball);
+let score=0,wkts=0,balls=0,state="run",t=0,vx=0,vy=0,vz
