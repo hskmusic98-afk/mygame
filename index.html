@@ -1,78 +1,37 @@
-<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>HSK Cricket 3D</title>
-<style>body{margin:0;overflow:hidden;font-family:Arial}
-#ui{position:fixed;top:0;left:0;right:0;text-align:center;color:#fff;text-shadow:2px 2px 4px #000;z-index:2}
-#score{font-size:24px;font-weight:bold;padding:8px;background:rgba(0,0,0,.35)}
-#msg{font-size:23px;font-weight:bold;color:yellow;padding:5px}
-#btns{position:fixed;bottom:20px;left:0;right:0;display:flex;justify-content:center;gap:12px;z-index
-<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>HSK Cricket 3D</title>
-<style>body{margin:0;overflow:hidden;font-family:Arial}
-#ui{position:fixed;top:0;left:0;right:0;text-align:center;color:#fff;text-shadow:2px 2px 4px #000;z-index:2}
-#score{font-size:24px;font-weight:bold;padding:8px;background:rgba(0,0,0,.35)}
-#msg{font-size:23px;font-weight:bold;color:yellow;padding:5px}
-#btns{position:fixed;bottom:20px;left:0;right:0;display:flex;justify-content:center;gap:12px;z-index:2}
-button{font-size:20px;font-weight:bold;padding:16px 20px;border:0;border-radius:40px;background:#ff5722;color:#fff}</style></head><body>
-<div id="ui"><div id="score">🏏 Score: 0/0 | Balls: 0</div><div id="msg">Bowler aa raha hai...</div></div>
-<div id="btns"><button onclick="shot(-1)">◀ LEFT</button><button onclick="shot(0)">▲ SEEDHA</button><button onclick="shot(1)">RIGHT ▶</button></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{font-family:Arial;text-align:center;background:linear-gradient(#29b6f6,#7e57c2);color:#fff;margin:0;padding:10px}
+button{font-size:22px;padding:15px 25px;margin:8px;border:0;border-radius:20px;background:#ffca28;font-weight:bold}
+#box{background:#fff3;color:#fff;border-radius:20px;padding:10px;min-height:420px}
+canvas{background:linear-gradient(#81d4fa,#ce93d8);border-radius:20px;touch-action:none}
+.hole{display:inline-block;width:30%;height:95px;font-size:58px;background:#8d6e63;border-radius:50%;margin:4px;line-height:95px}
+</style>
+<h1>🎮 HSK Games</h1>
+<div id="menu">
+<button onclick="startFruit()">🍉 Fruit Slice 3D</button><br>
+<button onclick="startMouse()">🐭 Mouse Catch 3D</button>
+<p id="save"></p>
+</div>
+<div id="box" style="display:none">
+<h2 id="title"></h2>
+<p><b id="info"></b></p>
+<div id="game"></div>
+<button onclick="pauseGame()" id="pauseBtn">⏸ Pause</button>
+<button onclick="goMenu()">🏠 Menu</button>
+</div>
 <script>
-let scene=new THREE.Scene();scene.background=new THREE.Color(0x7ec8f7);
-let cam=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,300);
-let ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(innerWidth,innerHeight);document.body.appendChild(ren.domElement);
-scene.add(new THREE.AmbientLight(0xffffff,.95));
-let sun=new THREE.DirectionalLight(0xffffff,.6);sun.position.set(15,25,10);scene.add(sun);
-function mat(c){return new THREE.MeshLambertMaterial({color:c})}
-function box(w,h,d,c,x,y,z,p){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);(p||scene).add(m);return m}
-function cyl(r1,r2,h,c,x,y,z,p){let m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,10),mat(c));m.position.set(x,y,z);(p||scene).add(m);return m}
-let ground=new THREE.Mesh(new THREE.CircleGeometry(55,40),mat(0x2f9e44));
-ground.rotation.x=-Math.PI/2;scene.add(ground);
-let ring=new THREE.Mesh(new THREE.RingGeometry(42,43,40),mat(0xffffff));
-ring.rotation.x=-Math.PI/2;ring.position.y=.02;scene.add(ring);
-box(4.5,.12,26,0xe0be8a,0,.06,-2);
-box(4.5,.14,.18,0xffffff,0,.08,5.5);box(4.5,.14,.18,0xffffff,0,.08,-9.5);
-for(let i=-1;i<2;i++){cyl(.07,.07,1.1,0xffeb3b,i*.32,.55,6.8);cyl(.07,.07,1.1,0xffeb3b,i*.32,.55,-10.8)}
-  for(let s=0;s<4;s++){let a=s*Math.PI/2;
-let stand=box(70,9,8,0x37474f,Math.sin(a)*58,4.5,Math.cos(a)*58-5);stand.rotation.y=a;
-for(let i=0;i<130;i++){let x=-32+Math.random()*64,y=1.5+Math.random()*7;
-let p=box(.55,.7,.3,[0xff5252,0xffeb3b,0x40c4ff,0xffffff,0x69f0ae,0xff9800][i%6],0,0,0);
-p.position.set(Math.sin(a)*53.5+Math.cos(a)*x,y,Math.cos(a)*53.5-Math.sin(a)*x-5);p.rotation.y=a}}
-[[-40,-45],[40,-45],[-40,30],[40,30]].forEach(p=>{cyl(.3,.3,18,0x90a4ae,p[0],9,p[1]);box(5,3,.5,0xffffff,p[0],18.5,p[1])});
-function player(shirt,pants,helmet){
-let g=new THREE.Group();
-let legL=cyl(.16,.13,1,pants,-.22,.5,0,g),legR=cyl(.16,.13,1,pants,.22,.5,0,g);
-box(.3,.15,.55,0xffffff,-.22,.07,.1,g);box(.3,.15,.55,0xffffff,.22,.07,.1,g);
-cyl(.34,.42,1.05,shirt,0,1.5,0,g);
-let armL=new THREE.Group();armL.position.set(-.45,1.95,0);g.add(armL);
-cyl(.11,.1,.85,shirt,0,-.4,0,armL);
-let armR=new THREE.Group();armR.position.set(.45,1.95,0);g.add(armR);
-cyl(.11,.1,.85,shirt,0,-.4,0,armR);
-let head=new THREE.Mesh(new THREE.SphereGeometry(.34,14,14),mat(0xf2b98a));head.position.y=2.35;g.add(head);
-if(helmet){let h=new THREE.Mesh(new THREE.SphereGeometry(.4,14,10,0,Math.PI*2,0,Math.PI/1.7),mat(0x0d47a1));h.position.y=2.42;g.add(h);
-box(.5,.45,.08,0x90a4ae,0,2.25,-.36,g);
-box(.42,.85,.15,0xffffff,-.22,.55,-.22,g);box(.42,.85,.15,0xffffff,.22,.55,-.22,g)}
-else cyl(.36,.38,.2,0xc62828,0,2.62,0,g);
-g.userData={armL,armR,legL,legR};scene.add(g);return g}
-let batsman=player(0x1565c0,0x0d47a1,true);batsman.position.set(.9,0,6);batsman.rotation.y=Math.PI+.35;
-let batG=new THREE.Group();batG.position.set(.35,1.5,5.55);scene.add(batG);
-let bat=box(.22,1.45,.34,0xe8c48a,0,-.65,0,batG);batG.rotation.z=.45;
-batsman.userData.armR.rotation.x=-.9;batsman.userData.armL.rotation.x=-.9;
-let bowler=player(0xc62828,0xffffff,false);bowler.position.set(0,0,-24);
-let keeper=player(0x1565c0,0x0d47a1,true);keeper.position.set(0,-.35,9.5);keeper.rotation.y=Math.PI;
-let ball=new THREE.Mesh(new THREE.SphereGeometry(.21,14,14),mat(0xd50000));scene.add(ball);
-let score=0,wkts=0,balls=0,state="run",t=0,vx=0,vy=0,vz
-let scoreEl=document.getElementById("score"),msg=document.getElementById("msg");
-function show(){scoreEl.textContent="🏏 HSK Cricket | Score: "+score+"/"+wkts+" | Balls: "+balls}
-function cheer(big){try{let ac=new(window.AudioContext||window.webkitAudioContext)();
-for(let i=0;i<(big?26:10);i++){let o=ac.createOscillator(),g=ac.createGain();
-o.frequency.value=500+Math.random()*700;g.gain.value=.05;
-o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+i*.05);o.stop(ac.currentTime+i*.05+.25)}}catch(e){}}
-function reset(){state="run";t=0;bowler.position.set(0,0,-24);batG.rotation.z=.45;
-msg.textContent=wkts>=3?"Game khatam! Score "+score+" 🏆":"Bowler aa raha hai..."}
-function shot(d){if(state!="ball")return;dir=d;swing=1;let z=ball.position.z;
-if(z>2.2&&z<6.4){let perfect=z>3.8&&z<5.4;let r=perfect?6:(Math.random()<.55?4:1);
-score+=r;balls++;state="hit";t=0;vx=d*(perfect?13:9);vy=perfect?12:6;vz=perfect?-15:-11;
-msg.textContent=perfect?"CHHAKKA! 🔥 Ball crowd me gayi!":(r==4?"CHAUKA! 👏":"1 run 👍");cheer(perfect)}
-else if(z>=6.4){balls++;wkts++;state="wait";t=0;msg.textContent="OUT! 😱 Der kar di!"}
-else{msg.textContent="Bohat jaldi! Ball paas ane do 😅";return}
-show()}
+let save=JSON.parse(localStorage.getItem('hsk')||'{"fr":1,"mr":1,"fs":0,"ms":0}');
+let mode='',paused=false,timer=null,fruits=[],count=0,score=0,round=1;
+let fruitTask=[0,10,20,30,40],mouseTask=[0,10,15,20,25];
+function store(){localStorage.setItem('hsk',JSON.stringify(save));showSave()}
+function showSave(){document.getElementById('save').innerText='Fruit Round '+save.fr+' | Mouse Round '+save.mr}
+showSave();
+function openBox(t){menu.style.display='none';box.style.display='block';title.innerText=t;paused=false;pauseBtn.innerText='⏸ Pause'}
+function goMenu(){clearInterval(timer);mode='';box.style.display='none';menu.style.display='block';store()}
+function pauseGame(){paused=!paused;pauseBtn.innerText=paused?'▶ Resume':'⏸ Pause';if(!paused&&mode=='mouse')mouseLoop();if(paused)clearInterval(timer)}
+function update(){let task=mode=='fruit'?fruitTask[round]:mouseTask[round];info.innerText='Round '+round+' | Score '+score+' | Task '+count+'/'+task}
+function done(){clearInterval(timer);alert('🎉 Round Complete!');round++;if(round>4)round=4;count=0;if(mode=='fruit'){save.fr=round;save.fs=score;startFruit()}else{save.mr=round;save.ms=score;startMouse()}store()}
+function startFruit(){mode='fruit';round=save.fr;score=save.fs;count=0;openBox('🍉 Fruit Slice 3D');game.innerHTML='<canvas id="c" width="340" height="380"></canvas><p>Swipe to cut fruits! Avoid 💣</p>';update();fruits=[];let c=document.getElementById('c'),x=c.getContext('2d');clearInterval(timer);timer=setInterval(()=>{if(paused)return;if(Math.random()<.06)fruits.push({x:30+Math.random()*280,y:390,vx:-2+Math.random()*4,vy:-9-Math.random()*3,e:['🍉','🍎','🍌','🍊','🍓','⭐','💣'][Math.floor(Math.random()*7)]});x.clearRect(0,0,340,380);fruits.forEach(f=>{f.x+=f.vx;f.y+=f.vy;f.vy+=.25;x.font='52px Arial';x.fillText(f.e,f.x,f.y)});fruits=fruits.filter(f=>f.y<430)},30);c.onpointermove=e=>{if(paused)return;let r=c.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;fruits.forEach(f=>{if(Math.abs(f.x+25-mx)<45&&Math.abs(f.y-25-my)<45&&!f.cut){f.cut=1;f.e='💥';if(f.e=='💣')score-=20;else{count++;score+=10}update();save.fs=score;store();if(count>=fruitTask[round])done()}})}}
+function startMouse(){mode='mouse';round=save.mr;score=save.ms;count=0;openBox('🐭 Mouse Catch 3D');game.innerHTML='';for(let i=0;i<9;i++){let d=document.createElement('div');d.className='hole';d.onclick=()=>{if(paused||!d.innerText)return;count++;score+=d.innerText=='⭐'?50:10;d.innerText='💫';update();save.ms=score;store();if(count>=mouseTask[round])done()};game.appendChild(d)}update();mouseLoop()}
+function mouseLoop(){clearInterval(timer);timer=setInterval(()=>{if(paused)return;document.querySelectorAll('.hole').forEach(h=>h.innerText='');let h=document.querySelectorAll('.hole')[Math.floor(Math.random()*9)];h.innerText=Math.random()<.1?'⭐':'🐭'},900-round*120)}
+</script>
