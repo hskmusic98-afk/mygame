@@ -65,4 +65,60 @@ speak('Game Over!',0.2);alert('💀 GAME OVER');back()}}
 show();
 if(!save.name){let n=prompt('Tumhara naam kya hai?');
 if(n){save.name=n;store()}}
-</script>
+</script>function startFruit(){mode='fruit';round=save.fr;
+count=0;points=0;lives=3;done=false;fruits=[];
+menu.style.display='none';play.style.display='block';
+title.innerText='🍉 Fruit Slice Level '+round;
+game.innerHTML='<canvas id="c" width="340" height="380"></canvas>';
+update();speak('Get Ready... Go!',1.3);
+let c=document.getElementById('c');
+let hit=function(e){if(done)return;
+let r=c.getBoundingClientRect();
+let mx=(e.clientX-r.left)*340/r.width;
+let my=(e.clientY-r.top)*380/r.height;
+fruits.forEach(function(f){
+if(Math.abs(f.x+25-mx)<50&&Math.abs(f.y-25-my)<50&&!f.cut){
+f.cut=1;f.e='💥';
+if(f.bomb){speak('Oh No!',0.6);lose()}
+else{count++;points+=10;update();
+if(count>=task())win()}
+}})};
+c.onpointermove=hit;c.onpointerdown=hit;
+let x=c.getContext('2d');clearInterval(timer);
+timer=setInterval(function(){if(done)return;
+if(Math.random()<0.04+round*0.01){
+let bomb=Math.random()<0.15;
+fruits.push({x:20+Math.random()*280,y:390,
+vx:-2+Math.random()*4,vy:-9-round*0.3,
+e:bomb?'💣':['🍉','🍎','🍌','🍊','🍓'][Math.floor(Math.random()*5)],
+bomb:bomb})}
+x.clearRect(0,0,340,380);
+fruits.forEach(function(f){
+f.x+=f.vx;f.y+=f.vy;f.vy+=0.25;
+x.font='54px Arial';x.fillText(f.e,f.x,f.y);
+if(f.y>420&&!f.cut&&!f.bomb&&!f.missed){
+f.missed=1;speak('Missed!',0.7);lose()}});
+fruits=fruits.filter(function(f){return f.y<450});
+},30)}
+function startMouse(){mode='mouse';round=save.mr;
+count=0;points=0;lives=3;done=false;
+menu.style.display='none';play.style.display='block';
+title.innerText='🐭 Mouse Catch Level '+round;
+game.innerHTML='';update();speak('Get Ready... Go!',1.3);
+for(let i=0;i<9;i++){
+let d=document.createElement('div');d.className='hole';
+d.onclick=function(){if(done||!d.innerText)return;
+let t=d.innerText;d.innerText='';
+if(t=='🐱'){speak('Oh No! Cat!',0.6);lose();return}
+count++;points+=10;update();
+if(count>=task())win()};
+game.appendChild(d)}
+clearInterval(timer);
+let speed=Math.max(400,1100-round*70);
+timer=setInterval(function(){if(done)return;
+let hs=document.querySelectorAll('.hole');
+hs.forEach(function(h){h.innerText=''});
+let r=Math.random();
+hs[Math.floor(Math.random()*9)].innerText=
+r<0.15?'🐱':r<0.25?'🧀':'🐭';
+},speed)}
