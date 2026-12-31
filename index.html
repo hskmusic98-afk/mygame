@@ -1,83 +1,65 @@
-<!DOCTYPE html><html lang="ur"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>HSK Karachi City</title><style>*{margin:0;padding:0;box-sizing:border-box}body{background:#111;overflow:hidden;font-family:sans-serif;touch-action:none}canvas{display:block}#hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:10px;color:#fff;font-weight:bold;text-shadow:2px 2px 3px #000;z-index:5;pointer-events:none}#hud b{background:rgba(0,0,0,.5);padding:6px 12px;border-radius:20px}#mission{position:fixed;top:52px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.65);color:#ffe082;padding:8px 16px;border-radius:20px;font-weight:bold;z-index:5;white-space:nowrap}#joy{position:fixed;left:22px;bottom:28px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.5);z-index:6}#stick{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.85)}.btn{position:fixed;right:24px;width:86px;height:86px;border-radius:50%;border:3px solid #fff;color:#fff;font-weight:bold;font-size:15px;z-index:6;display:none}#act{bottom:140px;background:#f57c00}#ride{bottom:40px;background:#00897b}#snd{position:fixed;top:96px;right:12px;width:48px;height:48px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.5);font-size:22px;z-index:6}#ov,#dest{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;z-index:10;text-align:center;padding:20px}#ov{background:linear-gradient(#0d47a1,#00897b)}#dest{background:rgba(0,0,0,.72);display:none}#ov h1{font-size:52px;letter-spacing:3px}#ov h2{font-size:34px;color:#ffe082;margin:6px 0 14px}#ov p{font-size:18px;line-height:1.6}.big{margin-top:16px;background:#ff9800;color:#fff;border:3px solid #fff;border-radius:40px;padding:15px 40px;font-size:22px;font-weight:bold;min-width:280px}</style></head><body>
-<div id="hud"><b>HSK 🏙️ Karachi City</b><b id="money">Rs 100 💰</b></div><div id="mission">Kaam shuru karo</div>
-<canvas id="c"></canvas><div id="joy"><div id="stick"></div></div><button class="btn" id="act">KAAM</button><button class="btn" id="ride">🚕 RIDE</button><button id="snd">🔊</button>
-<div id="ov"><h1>HSK</h1><h2>🏙️ KARACHI CITY</h2><p>Sheher me ghoomo, taxi roko,<br>kaam karo, paisay kamao! 🚶🚕☕</p><button class="big" id="play">▶ KHELO</button></div>
-<div id="dest"><h2>🚕 Kahan jana hai?</h2><div id="destBtns"></div><button class="big" id="cancelRide" style="background:#616161">❌ Rehne do</button></div>
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>HSK Cricket 3D</title>
+<style>body{margin:0;overflow:hidden;font-family:Arial;background:#87ceeb}
+#ui{position:fixed;top:0;left:0;right:0;text-align:center;color:#fff;text-shadow:2px 2px 4px #000;z-index:2}
+#score{font-size:26px;font-weight:bold;padding:8px}
+#msg{font-size:22px;font-weight:bold;color:yellow}
+#shot{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);font-size:28px;font-weight:bold;padding:18px 55px;border:0;border-radius:50px;background:#ff5722;color:#fff;z-index:2}
+#shot:active{background:#d84315}</style></head><body>
+<div id="ui"><div id="score">HSK Cricket 3D 🏏 Score: 0/0 | Balls: 0</div><div id="msg">Bowler aa raha hai, tayyar raho!</div></div>
+<button id="shot">🏏 SHOT</button>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-var c=document.getElementById('c'),x=c.getContext('2d'),W,H;function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();addEventListener('resize',rs);
-var playing=false,muted=false,money=100,AC=null,riding=null,rideDest=null,nearCar=null;
-function beep(f,d){if(muted||!playing)return;try{AC=AC||new(window.AudioContext||webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.15));o.stop(AC.currentTime+(d||.15))}catch(e){}}
-var places=[{n:'☕ Chai Dhaba',x:220,y:200,w:240,h:150,col:'#a1887f',roof:'#6d4c41'},{n:'🛍️ Saddar',x:880,y:170,w:300,h:170,col:'#9575cd',roof:'#4527a0'},{n:'🏖️ Clifton',x:1280,y:900,w:300,h:160,col:'#4fc3f7',roof:'#0277bd'},{n:'🏛️ Empress Market',x:260,y:880,w:320,h:170,col:'#e57373',roof:'#b71c1c'},{n:'👮 Police Chowki',x:920,y:580,w:250,h:150,col:'#7986cb',roof:'#1a237e'},{n:'🚌 Bus Stop',x:1400,y:300,w:220,h:140,col:'#81c784',roof:'#1b5e20'}];
-var tasks=[{t:'☕ Chai Dhaba se chai lo',p:0,r:0},{t:'🏖️ Chai Clifton pohnchao',p:2,r:200},{t:'🛍️ Saddar se parcel lo',p:1,r:0},{t:'🏛️ Parcel Empress Market do',p:3,r:300},{t:'🚌 Bus Stop se sawari lo',p:5,r:0},{t:'👮 Sawari Police Chowki choro',p:4,r:250}];
-var ti=0;function showTask(){document.getElementById('mission').textContent='🎯 '+tasks[ti].t+(tasks[ti].r?'  (+Rs '+tasks[ti].r+')':'')}
-function setMoney(){document.getElementById('money').textContent='Rs '+money+' 💰'}
-var P={x:820,y:680,sp:4.2,shirt:'#e53935',walk:0};
-var shirts=['#1e88e5','#43a047','#fb8c00','#8e24aa','#00acc1','#d81b60','#5e35b1','#00897b'],say=['Assalam o Alaikum!','Chai garam hai ☕','Karachi ki hawa! 🌊','Rickshaw chahiye? 🛺','Aaj garmi hai ☀️','Biryani khayi? 🍛','Saddar chalo ge?','Traffic bohat hai 🚗'];
-var npcs=[];for(var i=0;i<22;i++)npcs.push({x:120+Math.random()*1600,y:120+Math.random()*1050,shirt:shirts[i%shirts.length],dx:0,dy:0,t:Math.random()*200,s:'',st:0,walk:Math.random()*6});
-var cars=[];var ce=['🚕','🛺','🚗','🚕','🚌','🛺','🚙','🚕'];for(i=0;i<10;i++)cars.push({x:Math.random()*1850,y:[452,782,1112][i%3],e:ce[i%8],v:(i%2?2.4:-2.8),taxi:(ce[i%8]=='🚕'||ce[i%8]=='🛺')});
-var trees=[];for(i=0;i<46;i++)trees.push({x:60+Math.random()*1780,y:80+Math.random()*1120});
-function person(px,py,shirt,walk,big){var s=big?1.25:1,sw=Math.sin(walk)*9*s;x.lineCap='round';
-x.strokeStyle='#263238';x.lineWidth=7*s;x.beginPath();x.moveTo(px,py+16*s);x.lineTo(px-sw,py+42*s);x.moveTo(px,py+16*s);x.lineTo(px+sw,py+42*s);x.stroke();
-x.strokeStyle=shirt;x.lineWidth=15*s;x.beginPath();x.moveTo(px,py-16*s);x.lineTo(px,py+18*s);x.stroke();
-x.lineWidth=6*s;x.beginPath();x.moveTo(px,py-10*s);x.lineTo(px-15*s,py+8*s+sw*.6);x.moveTo(px,py-10*s);x.lineTo(px+15*s,py+8*s-sw*.6);x.stroke();
-x.fillStyle='#ffcc9e';x.beginPath();x.arc(px,py-30*s,13*s,0,7);x.fill();
-x.fillStyle='#212121';x.beginPath();x.arc(px,py-35*s,13*s,Math.PI,0);x.fill();
-x.fillStyle='#212121';x.beginPath();x.arc(px-4*s,py-29*s,1.8*s,0,7);x.arc(px+4*s,py-29*s,1.8*s,0,7);x.fill()}
-var jx=0,jy=0,joy=document.getElementById('joy'),stick=document.getElementById('stick');
-function jmove(e){var r=joy.getBoundingClientRect(),t=e.touches?e.touches[0]:e,dx=t.clientX-(r.left+60),dy=t.clientY-(r.top+60),m=Math.hypot(dx,dy);if(m>42){dx*=42/m;dy*=42/m}jx=dx/42;jy=dy/42;stick.style.left=(35+dx)+'px';stick.style.top=(35+dy)+'px'}
-joy.addEventListener('touchstart',jmove);joy.addEventListener('touchmove',function(e){e.preventDefault();jmove(e)},{passive:false});
-joy.addEventListener('touchend',function(){jx=jy=0;stick.style.left='35px';stick.style.top='35px'});
-var keys={};addEventListener('keydown',function(e){keys[e.key]=1});addEventListener('keyup',function(e){keys[e.key]=0});
-var act=document.getElementById('act'),rideBtn=document.getElementById('ride'),near=false;
-function doTask(){var tk=tasks[ti];if(tk.r){money+=tk.r;setMoney();beep(880,.2);setTimeout(function(){beep(1320,.25)},140)}else beep(660,.15);ti=(ti+1)%tasks.length;showTask()}
-act.onclick=function(){if(near&&!riding)doTask()};
-rideBtn.onclick=function(){if(!nearCar||riding)return;riding=nearCar;beep(440,.12);var db=document.getElementById('destBtns');db.innerHTML='';
-places.forEach(function(p,idx){var b=document.createElement('button');b.className='big';b.textContent=p.n+'  (Rs 50)';b.onclick=function(){rideDest={x:p.x+p.w/2,y:p.y+p.h+46,idx:idx};document.getElementById('dest').style.display='none';beep(740,.15)};db.appendChild(b);db.appendChild(document.createElement('br'))});
-document.getElementById('dest').style.display='flex'};
-document.getElementById('cancelRide').onclick=function(){document.getElementById('dest').style.display='none';riding=null};
-document.getElementById('snd').onclick=function(){muted=!muted;this.textContent=muted?'🔇':'🔊'};
-document.getElementById('play').onclick=function(){document.getElementById('ov').style.display='none';playing=true;showTask();beep(523,.15);try{history.pushState({g:1},'',location.href)}catch(e){}};
-addEventListener('popstate',function(){if(playing){playing=false;document.getElementById('ov').style.display='flex';document.getElementById('play').textContent='▶ WAPAS KHELO'}});
-function road(y,name){x.fillStyle='#9e9e9e';x.fillRect(0,y-8,1900,92);x.fillStyle='#37474f';x.fillRect(0,y,1900,76);
-x.strokeStyle='#fff';x.setLineDash([26,22]);x.lineWidth=4;x.beginPath();x.moveTo(0,y+38);x.lineTo(1900,y+38);x.stroke();x.setLineDash([]);
-x.fillStyle='rgba(255,255,255,.85)';for(var i=0;i<6;i++)x.fillRect(618+i*4,y+6,3,64);
-x.fillStyle='#ffe082';x.font='bold 19px sans-serif';x.textAlign='left';x.fillText(name,36,y+30)}
-function draw(){requestAnimationFrame(draw);if(!playing)return;
-if(riding&&rideDest){var dx=rideDest.x-riding.x,dy=rideDest.y-riding.y,d=Math.hypot(dx,dy);
-if(d<26){P.x=rideDest.x;P.y=rideDest.y+30;money=Math.max(0,money-50);setMoney();var arrived=rideDest.idx;riding=null;rideDest=null;beep(990,.2);
-if(tasks[ti].p==arrived){near=true;doTask()}}
-else{riding.x+=dx/d*6;riding.y+=dy/d*6;P.x=riding.x;P.y=riding.y}}
-else if(!riding){if(keys.ArrowLeft||keys.a)jx=-1;if(keys.ArrowRight||keys.d)jx=1;if(keys.ArrowUp||keys.w)jy=-1;if(keys.ArrowDown||keys.s)jy=1;
-P.x=Math.max(34,Math.min(1866,P.x+jx*P.sp));P.y=Math.max(96,Math.min(1240,P.y+jy*P.sp));
-if(Math.abs(jx)+Math.abs(jy)>.1)P.walk+=.28}
-var camx=Math.max(0,Math.min(1900-W,P.x-W/2)),camy=Math.max(0,Math.min(1300-H,P.y-H/2));
-if(W>1900)camx=(1900-W)/2;if(H>1300)camy=(1300-H)/2;
-x.fillStyle='#8bc34a';x.fillRect(0,0,W,H);x.save();x.translate(-camx,-camy);
-x.fillStyle='#ffe0b2';x.fillRect(0,1180,1900,34);x.fillStyle='#0288d1';x.fillRect(0,1214,1900,86);
-x.fillStyle='#fff';x.font='bold 24px sans-serif';x.textAlign='center';x.fillText('🌊 Arabian Sea  •  Clifton Beach 🏖️',950,1262);
-road(414,'Shahrah-e-Faisal');road(744,'M.A. Jinnah Road');road(1074,'I.I. Chundrigar Road');
-x.fillStyle='#37474f';x.fillRect(600,0,76,1214);x.fillRect(1180,0,76,1214);
-x.strokeStyle='#fff';x.setLineDash([26,22]);x.lineWidth=4;[638,1218].forEach(function(px){x.beginPath();x.moveTo(px,0);x.lineTo(px,1214);x.stroke()});x.setLineDash([]);
-trees.forEach(function(t){x.font='34px serif';x.textAlign='center';x.fillText('🌳',t.x,t.y)});
-[[590,400],[590,730],[1170,400],[1170,730]].forEach(function(s){x.font='38px serif';x.fillText('🚦',s[0],s[1])});
-places.forEach(function(p){x.fillStyle='rgba(0,0,0,.25)';x.fillRect(p.x+8,p.y+10,p.w,p.h);x.fillStyle=p.col;x.fillRect(p.x,p.y,p.w,p.h);
-x.fillStyle=p.roof;x.fillRect(p.x,p.y,p.w,42);x.fillStyle='#fff';x.font='bold 22px sans-serif';x.textAlign='center';x.fillText(p.n,p.x+p.w/2,p.y+29);
-x.fillStyle='#e1f5fe';for(var r=0;r<2;r++)for(var col=0;col<4;col++)x.fillRect(p.x+24+col*(p.w-48)/4,p.y+58+r*38,34,26);
-x.fillStyle='#4e342e';x.fillRect(p.x+p.w/2-22,p.y+p.h-52,44,52)});
-var tp=places[tasks[ti].p],tx=tp.x+tp.w/2,ty=tp.y+tp.h+46,bob=Math.sin(Date.now()/220)*8;
-x.font='42px serif';x.textAlign='center';x.fillText('⬇️',tx,ty+bob);
-near=Math.hypot(P.x-tx,P.y-ty)<100;act.style.display=(near&&!riding)?'block':'none';
-nearCar=null;cars.forEach(function(cr){if(cr!==riding){cr.x+=cr.v;if(cr.x>1960)cr.x=-60;if(cr.x<-60)cr.x=1960}
-if(cr.taxi&&!riding&&Math.hypot(P.x-cr.x,P.y-cr.y)<175)nearCar=cr;
-x.font='54px serif';x.textAlign='center';x.fillText(cr.e,cr.x,cr.y+18);
-if(cr===nearCar){x.font='bold 17px sans-serif';x.fillStyle='#fff';x.fillText('RIDE? 🚕',cr.x,cr.y-42)}});
-rideBtn.style.display=(nearCar&&!riding)?'block':'none';
-npcs.forEach(function(n){n.t--;if(n.t<0){n.t=120+Math.random()*180;var a=Math.random()*6.28;n.dx=Math.cos(a)*1.15;n.dy=Math.sin(a)*1.15;if(Math.random()<.35){n.s=say[Math.floor(Math.random()*say.length)];n.st=170}}
-n.x=Math.max(34,Math.min(1866,n.x+n.dx));n.y=Math.max(96,Math.min(1170,n.y+n.dy));n.walk+=.16;person(n.x,n.y,n.shirt,n.walk,false);
-if(n.st>0){n.st--;x.font='bold 15px sans-serif';var w=x.measureText(n.s).width+16;x.fillStyle='rgba(255,255,255,.94)';x.beginPath();x.roundRect(n.x-w/2,n.y-86,w,27,12);x.fill();x.fillStyle='#222';x.textAlign='center';x.fillText(n.s,n.x,n.y-67)}});
-if(!riding){person(P.x,P.y,P.shirt,P.walk,true);x.font='bold 16px sans-serif';x.fillStyle='#fff';x.textAlign='center';x.fillText('TUM ⭐',P.x,P.y-62)}
-else{x.font='30px serif';x.textAlign='center';x.fillText('🧑',P.x,P.y-28)}
-var ang=Math.atan2(ty-P.y,tx-P.x);x.restore();
-if(!riding&&Math.hypot(tx-P.x,ty-P.y)>280){x.save();x.translate(W/2,142);x.rotate(ang);x.font='34px serif';x.textAlign='center';x.fillText('➡️',0,12);x.restore()}}
-draw();
+let scene=new THREE.Scene();scene.background=new THREE.Color(0x87ceeb);
+let cam=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,200);
+cam.position.set(0,4,13);cam.lookAt(0,1,-10);
+let ren=new THREE.WebGLRenderer();ren.setSize(innerWidth,innerHeight);document.body.appendChild(ren.domElement);
+scene.add(new THREE.AmbientLight(0xffffff,.9));
+let sun=new THREE.DirectionalLight(0xffffff,.7);sun.position.set(10,20,10);scene.add(sun);
+function box(w,h,d,c,x,y,z){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);scene.add(m);return m}
+box(80,.1,90,0x2e9e44,0,0,-20);
+box(4,.15,24,0xd9b380,0,.08,-2);
+for(let i=-1;i<2;i++){box(.12,1,.12,0xffeb3b,i*.35,.5,7);box(.12,1,.12,0xffeb3b,i*.35,.5,-11)}
+for(let i=0;i<14;i++){let x=(i%2?1:-1)*(10+Math.random()*18),z=-35+Math.random()*45;
+box(1,3,1,0x6d4c41,x,1.5,z);
+let s=new THREE.Mesh(new THREE.SphereGeometry(2.2,10,10),new THREE.MeshLambertMaterial({color:0x1b7a35}));
+s.position.set(x,4.5,z);scene.add(s)}
+for(let i=0;i<10;i++)box(6,4+Math.random()*5,4,[0xffcc80,0x90caf9,0xf48fb1,0xfff59d][i%4],-32+i*7,3,-48);
+function man(c,x,z){let g=new THREE.Group();
+let b=new THREE.Mesh(new THREE.CylinderGeometry(.35,.45,1.2,10),new THREE.MeshLambertMaterial({color:c}));b.position.y=1.1;g.add(b);
+let h=new THREE.Mesh(new THREE.SphereGeometry(.35,12,12),new THREE.MeshLambertMaterial({color:0xffc79a}));h.position.y=2;g.add(h);
+let cap=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.18,12),new THREE.MeshLambertMaterial({color:0x1565c0}));cap.position.y=2.3;g.add(cap);
+g.position.set(x,0,z);scene.add(g);return g}
+let batMan=man(0x1565c0,.8,6.2);
+let bat=box(.18,1.5,.3,0xd7a86a,.1,.8,5.7);bat.rotation.z=.5;
+let bowler=man(0xc62828,0,-20);
+let ball=new THREE.Mesh(new THREE.SphereGeometry(.22,14,14),new THREE.MeshLambertMaterial({color:0xd50000}));
+ball.position.set(0,1.8,-18);scene.add(ball);
+let score=0,wkts=0,balls=0,state="run",t=0,vx=0,vy=0,vz=0,swing=0;
+let scoreEl=document.getElementById("score"),msg=document.getElementById("msg");
+function show(){scoreEl.textContent="HSK Cricket 3D 🏏 Score: "+score+"/"+wkts+" | Balls: "+balls}
+function reset(){state="run";t=0;bowler.position.set(0,0,-20);ball.position.set(0,1.8,-18);bat.rotation.z=.5;
+msg.textContent=wkts>=3?"Game Khatam! Score "+score:"Bowler aa raha hai, tayyar raho!"}
+document.getElementById("shot").onclick=function(){
+if(state!="ball")return;swing=1;
+let d=ball.position.z;
+if(d>3.4&&d<6.2){let perfect=d>4.4&&d<5.6;let r=perfect?6:(Math.random()<.5?4:2);
+score+=r;balls++;state="hit";vx=(Math.random()-.5)*10;vy=perfect?11:7;vz=-16;
+msg.textContent=perfect?"CHHAKKA! 🔥 Ball stadium se bahir!":"CHAUKA! 👏 Kya shot hai!";if(r==2)msg.textContent="2 run mil gaye 👍"}
+else if(d>=6.2){balls++;wkts++;state="wait";t=0;msg.textContent="OUT! 😱 Der kar di, bowled!"}
+else{msg.textContent="Jaldi kar di! Ball abhi door hai 😅";return}
+show()};
+function animate(){requestAnimationFrame(animate);t+=.016;
+if(swing>0){swing-=.08;bat.rotation.z=.5-swing*2.4}
+if(state=="run"&&wkts<3){bowler.position.z+=.14;bowler.position.y=Math.abs(Math.sin(t*14))*.18;
+ball.position.set(.4,1.8+bowler.position.y,bowler.position.z+1);
+if(bowler.position.z>=-12){state="ball";msg.textContent="Ball aa gayi, SHOT dabao!"}}
+else if(state=="ball"){ball.position.z+=.34;ball.position.y=1.6-Math.abs(ball.position.z+2)*.08;
+if(ball.position.y<.25)ball.position.y=.25;
+if(ball.position.z>7.4){balls++;wkts++;state="wait";t=0;msg.textContent="OUT! 😱 Ball nikal gayi, stumps ur gaye!";show()}}
+else if(state=="hit"){ball.position.x+=vx*.03;ball.position.y+=vy*.03;ball.position.z+=vz*.03;vy-=.35;
+if(t>0&&ball.position.y<0){state="wait";t=0}}
+else if(state=="wait"){if(t>1.6)reset()}
+ren.render(scene,cam)}
+show();animate();
 </script></body></html>
