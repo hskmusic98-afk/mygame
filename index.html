@@ -7,6 +7,8 @@ button{font-size:21px;padding:16px;margin:7px;border:0;border-radius:16px;
 background:#ffca28;font-weight:bold;width:92%;max-width:340px;
 box-shadow:0 4px 0 #c49000}
 .big{font-size:27px;padding:21px}
+.playBtn{font-size:38px;padding:28px;background:#76ff03;
+box-shadow:0 6px 0 #33691e}
 #top{display:flex;gap:8px;max-width:360px;margin:auto}
 #top button{width:50%;padding:14px;font-size:20px}
 #xbtn{background:#e53935;color:#fff;box-shadow:0 4px 0 #8e0000}
@@ -21,13 +23,18 @@ border-radius:50%;margin:3px;line-height:105px;overflow:hidden}
 .card{display:inline-block;width:22%;height:78px;font-size:44px;
 background:#ffca28;border-radius:14px;margin:4px;line-height:78px}
 .box{background:#0007;border-radius:14px;padding:11px;margin:8px;font-size:19px}
-.pop{position:fixed;inset:0;background:#000c;display:none;
-padding-top:80px;z-index:9}
+.pop{position:fixed;inset:0;background:#000d;display:none;
+padding-top:70px;z-index:9}
+#count{font-size:90px;font-weight:bold}
 #bar{height:16px;background:#0007;border-radius:10px;
 max-width:340px;margin:6px auto;overflow:hidden}
 #fill{height:100%;width:0;background:#76ff03;transition:.3s}
 </style>
 <h1>🎮 HSK Games</h1><div class="box" id="info"></div>
+<div id="ready" class="pop"><div class="box" id="readyTxt"></div>
+<div id="count"></div>
+<button class="playBtn" id="playB" onclick="go()">▶ PLAY</button><br>
+<button class="big" onclick="ready.style.display='none';back()">🚪 Exit</button></div>
 <div id="ask" class="pop"><div class="box" id="askTxt"></div>
 <button class="big" onclick="choose(1)">▶ Continue</button><br>
 <button class="big" onclick="choose(0)">🆕 New Game</button><br>
@@ -57,7 +64,7 @@ let s={};try{s=JSON.parse(localStorage.hsk||'{}')}catch(e){}
 s.c=s.c||0;s.d=s.d||'';s.w=s.w||'';s.sv=s.sv||{};
 s.best=s.best||0;s.mute=s.mute||0;
 let lv=1,n=0,pts=0,life=3,tm=null,fr=[],pt=[],trail=[];
-let end=0,paused=0,combo=0,comboT=0,au=null,goal=10,mode='',pending='';
+let end=0,paused=1,combo=0,comboT=0,au=null,goal=10,mode='',pending='';
 for(let i=1;i<=20;i++)sel.innerHTML+='<option>'+i+'</option>';
 function save(){localStorage.hsk=JSON.stringify(s);show()}
 function show(){info.innerHTML='🪙 Coins: '+s.c+' | ⭐ Best: '+s.best;
@@ -87,9 +94,20 @@ ask.style.display='block'}
 else window[m](0)}
 function choose(cont){ask.style.display='none';
 if(!cont)delete s.sv[pending];save();window[pending](cont)}
+function go(){playB.style.display='none';let c=3;
+count.innerText=c;say('3',1.2);beep(500);
+let iv=setInterval(function(){c--;
+if(c>0){count.innerText=c;say(c+'',1.2);beep(500)}
+else{clearInterval(iv);count.innerText='GO!';
+say('Go!',1.6);beep(1000);
+setTimeout(function(){ready.style.display='none';
+count.innerText='';playB.style.display='block';
+paused=0;pbtn.innerText='⏸ Pause'},500)}},700)}
 function back(){end=1;clearInterval(tm);game.innerHTML='';
+ready.style.display='none';
 play.style.display='none';menu.style.display='block';show()}
-function pause(){paused=!paused;
+function pause(){if(ready.style.display=='block')return;
+paused=!paused;
 pbtn.innerText=paused?'▶ Chalao':'⏸ Pause';
 say(paused?'Paused':"Let's Go!",1.2)}
 function daily(){let t=new Date().toDateString();
@@ -113,22 +131,25 @@ function lose(){if(end)return;life--;combo=0;upd();
 if(navigator.vibrate)navigator.vibrate(200);
 if(life<=0){end=1;clearInterval(tm);delete s.sv[mode];save();
 say('Game Over!',0.2);alert('💀 GAME OVER');back()}}
-function start(m,g,cont,h){mode=m;how.innerText=h;
+function start(m,g,cont,h,title){mode=m;how.innerText=h;
+ttl.innerText=title;
 if(cont&&s.sv[m]){lv=s.sv[m].lv;goal=s.sv[m].goal;
 n=s.sv[m].n;pts=s.sv[m].pts;life=s.sv[m].life}
 else{lv=+sel.value;goal=g;n=0;pts=0;life=3}
-end=0;paused=0;fr=[];pt=[];trail=[];combo=0;
+end=0;paused=1;fr=[];pt=[];trail=[];combo=0;
 menu.style.display='none';play.style.display='block';
 pbtn.innerText='⏸ Pause';upd();
-say((cont?'Continue. ':'')+'Level '+lv+'. Get Ready... Go!',1.3)}
+readyTxt.innerHTML='<span style="font-size:34px">'+title+'</span><br>'+
+'Level '+lv+'<br>'+h+'<br>'+goal+' pure karo, jeet jao ge!';
+ready.style.display='block';playB.style.display='block';
+count.innerText='';say(title+'. Press Play!',1.3)}
 function hitOk(){let now=Date.now();
 combo=now-comboT<900?combo+1:1;comboT=now;beep(600+combo*120);
 if(combo==4)say('Amazing!',1.5);
 if(combo>=6)say('Unbelievable!',1.6)}
 function got(p){hitOk();n++;pts+=p||10;upd();if(n>=goal)win()}
 function fruit(cont){start('fruit',10+(+sel.value-1)*5,cont,
-'Ungli ghumao, phal kato. 💣 se bacho!');
-ttl.innerText='🍉 Fruit Slice';
+'Ungli ghumao, phal kato. 💣 se bacho!','🍉 Fruit Slice');
 game.innerHTML='<canvas id="c" width="340" height="380"></canvas>';
 let c=document.getElementById('c'),x=c.getContext('2d');
 let hit=function(e){if(end||paused)return;
@@ -162,8 +183,8 @@ x.font='20px Arial';x.fillText('✨',p.x,p.y)});
 pt=pt.filter(function(p){return p.y<400});
 fr=fr.filter(function(f){return f.y<450})},30)}
 function mouse(cont){start('mouse',10+(+sel.value-1)*5,cont,
-'🐭 ko dabao. 🐱 ko mat dabana!');
-ttl.innerText='🐭 Mouse Catch';game.innerHTML='';
+'🐭 ko dabao. 🐱 ko mat dabana!','🐭 Mouse Catch');
+game.innerHTML='';
 for(let i=0;i<9;i++){let d=document.createElement('div');
 d.className='hole';
 d.onclick=function(){if(end||paused||!d.innerText)return;
@@ -178,8 +199,7 @@ let r=Math.random(),e=r<.15?'🐱':r<.25?'🧀':'🐭';
 document.querySelectorAll('.hole')[Math.floor(Math.random()*9)]
 .innerHTML='<span>'+e+'</span>'},Math.max(400,1100-lv*70))}
 function balloon(cont){start('balloon',10+(+sel.value-1)*5,cont,
-'🎈 ko dabao kar pharo. 💣 se bacho!');
-ttl.innerText='🎈 Balloon Pop';
+'🎈 ko dabao kar pharo. 💣 se bacho!','🎈 Balloon Pop');
 game.innerHTML='<canvas id="c" width="340" height="380"></canvas>';
 let c=document.getElementById('c'),x=c.getContext('2d');
 c.onpointerdown=function(e){if(end||paused)return;
@@ -203,8 +223,7 @@ x.fillText(f.e,f.x,f.y);
 if(f.y<-60&&!f.cut&&!f.b&&!f.m){f.m=1;lose()}});
 fr=fr.filter(function(f){return f.y>-80})},30)}
 function memory(cont){start('memory',6,cont,
-'Ek jese 2 phal dhundo!');
-ttl.innerText='🧠 Memory Match';
+'Ek jese 2 phal dhundo!','🧠 Memory Match');
 let a=['🍎','🍌','🍇','🍓','🍍','🍉'];
 let cards=a.concat(a).sort(function(){return Math.random()-.5});
 let open=[],lock=0;game.innerHTML='';
@@ -220,4 +239,4 @@ open[0].innerText='❓';open[1].innerText='❓';
 open=[];lock=0},700)}};
 game.appendChild(d)})}
 show();
-  </script>
+                                 </script>
