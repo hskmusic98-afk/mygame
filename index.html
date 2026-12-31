@@ -2,14 +2,19 @@
 <title>HSK Games</title>
 <style>
 body{font-family:Arial;text-align:center;color:#fff;margin:0;
-padding:15px;background:linear-gradient(#29b6f6,#7e57c2);min-height:100vh}
+padding:12px;background:linear-gradient(#29b6f6,#7e57c2);min-height:100vh}
 button{font-size:21px;padding:16px;margin:7px;border:0;border-radius:16px;
-background:#ffca28;font-weight:bold;width:92%;max-width:340px}
-.big{font-size:27px;padding:22px}
-canvas{background:linear-gradient(#81d4fa,#ce93d8);border-radius:18px;
-touch-action:none;width:100%;max-width:360px}
-.hole{display:inline-block;width:30%;height:92px;font-size:56px;
-background:#8d6e63;border-radius:50%;margin:4px;line-height:92px}
+background:#ffca28;font-weight:bold;width:92%;max-width:340px;
+box-shadow:0 4px 0 #c49000}
+.big{font-size:28px;padding:24px}
+canvas{border-radius:18px;touch-action:none;width:100%;max-width:360px;
+background:linear-gradient(#4fc3f7 60%,#66bb6a)}
+.hole{display:inline-block;width:31%;height:105px;font-size:76px;
+background:radial-gradient(#3e2723 55%,#8d6e63 56%,#66bb6a 78%);
+border-radius:50%;margin:3px;line-height:105px;overflow:hidden}
+.hole span{display:inline-block;animation:pop .18s}
+@keyframes pop{from{transform:translateY(60px) scale(.5)}
+to{transform:translateY(0) scale(1.15)}}
 .box{background:#0007;border-radius:14px;padding:11px;margin:8px;font-size:19px}
 </style>
 <h1>🎮 HSK Games</h1><div class="box" id="info"></div>
@@ -26,16 +31,24 @@ background:#8d6e63;border-radius:50%;margin:4px;line-height:92px}
 <script>
 let s={};try{s=JSON.parse(localStorage.hsk||'{}')}catch(e){}
 s.fr=s.fr||1;s.mr=s.mr||1;s.c=s.c||0;s.d=s.d||'';s.w=s.w||'';
-let mode='',lv=1,n=0,pts=0,life=3,tm=null,fr=[],end=0,paused=0;
+let mode='',lv=1,n=0,pts=0,life=3,tm=null,fr=[],pt=[];
+let end=0,paused=0,combo=0,comboT=0,trail=[],au=null;
 function save(){localStorage.hsk=JSON.stringify(s);show()}
 function show(){info.innerHTML='🪙 Coins: '+s.c+
 '<br>🍉 Fruit Level: '+s.fr+'<br>🐭 Mouse Level: '+s.mr}
 function say(t,p){try{speechSynthesis.cancel();
 let u=new SpeechSynthesisUtterance(t);u.lang='en-US';
 u.pitch=p||1.2;speechSynthesis.speak(u)}catch(e){}}
+function beep(f){try{au=au||new AudioContext();
+let o=au.createOscillator(),g=au.createGain();
+o.frequency.value=f;g.gain.value=0.15;
+o.connect(g);g.connect(au.destination);o.start();
+g.gain.exponentialRampToValueAtTime(.001,au.currentTime+.15);
+o.stop(au.currentTime+.15)}catch(e){}}
 function task(){return 10+(lv-1)*5}
 function upd(){scr.innerText='Level '+lv+' | Score '+pts+
-' | '+n+'/'+task()+' | '+'❤️'.repeat(Math.max(0,life))}
+' | '+n+'/'+task()+' | '+'❤️'.repeat(Math.max(0,life))+
+(combo>1?' | 🔥x'+combo:'')}
 function back(){clearInterval(tm);play.style.display='none';
 menu.style.display='block';show()}
 function pause(){paused=!paused;
@@ -56,53 +69,73 @@ let r=50+lv*10;s.c+=r;
 if(mode=='f')s.fr=lv+1;else s.mr=lv+1;save();
 say('You are the winner! Congratulations!',1.5);
 alert('🏆 YOU ARE THE WINNER\nCongratulations!\n+'+r+' Coins');back()}
-function lose(){if(end)return;life--;upd();
+function lose(){if(end)return;life--;combo=0;upd();
+if(navigator.vibrate)navigator.vibrate(200);
 if(life<=0){end=1;clearInterval(tm);
 say('Game Over!',0.2);alert('💀 GAME OVER');back()}}
 function start(m){mode=m;lv=m=='f'?s.fr:s.mr;
-n=0;pts=0;life=3;end=0;paused=0;fr=[];
+n=0;pts=0;life=3;end=0;paused=0;fr=[];pt=[];combo=0;trail=[];
 menu.style.display='none';play.style.display='block';
 pbtn.innerText='⏸ Pause';upd();say('Get Ready... Go!',1.3)}
+function hitOk(){let now=Date.now();
+combo=now-comboT<900?combo+1:1;comboT=now;
+beep(600+combo*120);
+if(combo==4)say('Amazing!',1.5);
+if(combo>=6)say('Unbelievable!',1.6)}
 function fruit(){start('f');ttl.innerText='🍉 Fruit Slice';
-game.innerHTML='<canvas id="c" width="340" height="380"></canvas>';
+game.innerHTML='<canvas id="c" width="340" height="400"></canvas>';
 let c=document.getElementById('c'),x=c.getContext('2d');
 let hit=function(e){if(end||paused)return;
 let r=c.getBoundingClientRect();
 let mx=(e.clientX-r.left)*340/r.width;
-let my=(e.clientY-r.top)*380/r.height;
+let my=(e.clientY-r.top)*400/r.height;
+trail.push({x:mx,y:my});if(trail.length>14)trail.shift();
 fr.forEach(function(f){
-if(Math.abs(f.x+25-mx)<50&&Math.abs(f.y-25-my)<50&&!f.cut){
-f.cut=1;f.e='💥';
+if(Math.abs(f.x+32-mx)<58&&Math.abs(f.y-32-my)<58&&!f.cut){
+f.cut=1;
+for(let i=0;i<12;i++)pt.push({x:f.x+32,y:f.y-30,
+vx:-4+Math.random()*8,vy:-4+Math.random()*8});
+f.e='💥';
 if(f.b){say('Oh No!',0.6);lose()}
-else{n++;pts+=10;upd();if(n>=task())win()}}})};
+else{hitOk();n++;pts+=combo>=3?30:10;upd();
+if(n>=task())win()}}})};
 c.onpointermove=hit;c.onpointerdown=hit;
 clearInterval(tm);tm=setInterval(function(){
 if(end||paused)return;
 if(Math.random()<0.04+lv*0.01){let b=Math.random()<0.15;
-let fruits=['🍉','🍎','🍌','🍊','🍓'];
-fr.push({x:20+Math.random()*280,y:390,vx:-2+Math.random()*4,
-vy:-9-lv*0.3,b:b,e:b?'💣':fruits[Math.floor(Math.random()*5)]})}
-x.clearRect(0,0,340,380);
+let fruits=['🍉','🍎','🍌','🍊','🍓','🍍'];
+fr.push({x:15+Math.random()*270,y:410,vx:-2+Math.random()*4,
+vy:-9.5-lv*0.3,b:b,e:b?'💣':fruits[Math.floor(Math.random()*6)]})}
+x.clearRect(0,0,340,400);
+x.font='34px Arial';x.fillText('🌿🌿🌿🌿🌿🌿🌿🌿',0,398);
+if(trail.length>1){x.strokeStyle='#fff';x.lineWidth=6;
+x.lineCap='round';x.beginPath();
+x.moveTo(trail[0].x,trail[0].y);
+trail.forEach(function(p){x.lineTo(p.x,p.y)});x.stroke()}
 fr.forEach(function(f){f.x+=f.vx;f.y+=f.vy;f.vy+=0.25;
-x.font='54px Arial';x.fillText(f.e,f.x,f.y);
-if(f.y>420&&!f.cut&&!f.b&&!f.m){f.m=1;lose()}});
-fr=fr.filter(function(f){return f.y<450})},30)}
+x.font='68px Arial';x.fillText(f.e,f.x,f.y);
+if(f.y>440&&!f.cut&&!f.b&&!f.m){f.m=1;lose()}});
+pt.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=0.3;
+x.font='20px Arial';x.fillText('✨',p.x,p.y)});
+pt=pt.filter(function(p){return p.y<420});
+fr=fr.filter(function(f){return f.y<470})},30)}
 function mouse(){start('m');ttl.innerText='🐭 Mouse Catch';
 game.innerHTML='';
 for(let i=0;i<9;i++){let d=document.createElement('div');
 d.className='hole';
 d.onclick=function(){if(end||paused||!d.innerText)return;
-let t=d.innerText;d.innerText='';
-if(t=='🐱'){say('Oh No! Cat!',0.6);lose();return}
-n++;pts+=t=='🧀'?50:10;upd();if(n>=task())win()};
+let t=d.innerText;d.innerHTML='<span>💫</span>';
+if(t.indexOf('🐱')>=0){say('Oh No! Cat!',0.6);lose();return}
+hitOk();n++;pts+=t.indexOf('🧀')>=0?50:10;upd();
+if(n>=task())win()};
 game.appendChild(d)}
 clearInterval(tm);
 tm=setInterval(function(){if(end||paused)return;
 let hs=document.querySelectorAll('.hole');
-hs.forEach(function(h){h.innerText=''});
+hs.forEach(function(h){h.innerHTML=''});
 let r=Math.random();
-hs[Math.floor(Math.random()*9)].innerText=
-r<0.15?'🐱':r<0.25?'🧀':'🐭'},
+let e=r<0.15?'🐱':r<0.25?'🧀':'🐭';
+hs[Math.floor(Math.random()*9)].innerHTML='<span>'+e+'</span>'},
 Math.max(400,1100-lv*70))}
 show();
 </script>
