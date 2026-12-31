@@ -79,8 +79,9 @@ c.onpointermove=hit;c.onpointerdown=hit;
 clearInterval(tm);tm=setInterval(function(){
 if(end||paused)return;
 if(Math.random()<0.04+lv*0.01){let b=Math.random()<0.15;
+let fruits=['🍉','🍎','🍌','🍊','🍓'];
 fr.push({x:20+Math.random()*280,y:390,vx:-2+Math.random()*4,
-vy:-9-lv*0.3,b:b,e:b?'💣':'🍉🍎🍌🍊🍓'[Math.floor(Math.random()*5)*2]})}
+vy:-9-lv*0.3,b:b,e:b?'💣':fruits[Math.floor(Math.random()*5)]})}
 x.clearRect(0,0,340,380);
 fr.forEach(function(f){f.x+=f.vx;f.y+=f.vy;f.vy+=0.25;
 x.font='54px Arial';x.fillText(f.e,f.x,f.y);
@@ -104,4 +105,4 @@ hs[Math.floor(Math.random()*9)].innerText=
 r<0.15?'🐱':r<0.25?'🧀':'🐭'},
 Math.max(400,1100-lv*70))}
 show();
-                     </script>
+</script>
