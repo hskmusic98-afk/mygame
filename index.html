@@ -132,7 +132,40 @@ function goHome(){store();clearInterval(timer);mode='';paused=false;pauseMenu.st
 function exitToDetail(){store();clearInterval(timer);mode='';paused=false;pauseMenu.style.display='none';powerKey='';openGame(selected)}
 function usePowers(){let key=mode+'-'+round;if(powerKey!=key){powerKey=key;activeLife=save.life>0;if(activeLife)save.life--;activeSlow=save.slow>0;if(activeSlow)save.slow--;activeDouble=save.double>0;if(activeDouble)save.double--;localStorage.setItem('hsk3',JSON.stringify(save))}lives=activeLife?4:3;almostSaid=false;shield=false;freezeUntil=0;trail=[];levelStart=Date.now();livesLost=0;finished=false;revived=false;combo=0;comboBar.style.width='0%'}
 function play(n){if(n){powerKey='';if(selected=='fruit'){save.fr=1;save.fs=0;save.fc=0}else{save.mr=1;save.ms=0;
-                                                                                            function startFruit(){mode='fruit';selected='fruit';round=save.fr;score=save.fs;count=save.fc;usePowers();nav('box');title.innerText='🍉 Fruit Slice 3D';paused=false;pauseMenu.style.display='none';game.innerHTML='<canvas id="c" width="340" height="380"></canvas><p>❄️ Barf 🛡️ Dhaal 💛 Sunehra</p>';update();fruits=[];parts=[];fruitLoop();let c=document.getElementById('c');let hit=function(e){if(paused||finished)return;let r=c.getBoundingClientRect(),mx=(e.clientX-r.left)*340/r.width,my=(e.clientY-r.top)*380/r.height;trail.push({x:mx,y:my});if(trail.length>14)trail.shift();fruits.forEach(function(f){if(Math.abs(f.x+25-mx)<50&&Math.abs(f.y-25-my)<50&&!f.cut){f.cut=1;if(f.e=='💣'){f.e='💥';combo=0;comboBar.style.width='0%';if(shield){shield=false;speak('Shield saved you!',1.3,1,true);update()}else{beep(90,.5,'sawtooth',.25);score=Math.max(0,score-20);speak('Oh No!',0.6,1);loseLife(mx,my+80)}}else if(f.e=='❄️'){f.e='💥';freezeUntil=Date.now()+5000;speak('Freeze!',0.5,0.8,true)}else if(f.e=='🛡️'){f.e='💥';shield=true;speak('Shield!',1.2,1,true);update()}else{addCombo();let pts=(combo>=3?30:combo==2?20:10)*(activeDouble?2:1);count++;score+=pts;missionAdd();beep(500+combo*150,.12,'triangle',.2);pop('+'+pts,mx,my+70);if(f.e=='💛'){addCoins(25,mx,my+110);speak('Golden Fruit!',1.5,1.05)}f.e='💥'}if(!finished)update();if(count>=taskOf(round)&&lives>0)done()}})};c.onpointermove=hit;c.onpointerdown=hit}
+  function pauseGame(){if(!mode||paused||finished)return;
+paused=true;pauseStart=Date.now();
+pauseMenu.style.display='block';clearInterval(timer);
+store();speak('Paused',0.9,0.9,true)}
+function resumeGame(){if(!paused)return;paused=false;
+levelStart+=Date.now()-pauseStart;
+pauseMenu.style.display='none';
+speak("Let's Go!",1.4,1.1,true);
+mode=='fruit'?fruitLoop():mouseLoop()}
+function restartGame(){count=0;paused=false;
+pauseMenu.style.display='none';play(false)}
+function update(){info.innerText='Level '+round+
+' | Score '+score+' | Task '+count+'/'+taskOf(round)+
+' | '+'❤️'.repeat(Math.max(0,lives));store()}
+function loseLife(x,y){if(finished)return;lives--;livesLost++;
+pop('💔',x||150,y||150);update();
+if(lives<=0){finished=true;clearInterval(timer);
+showResult(false,'GAME OVER','You Lose!',
+'Level '+round+'<br>Score: '+score,'Try Again','retry');
+speak('Game Over!',0.1,0.6,true)}}
+function done(){if(finished)return;finished=true;
+clearInterval(timer);let reward=50+round*10;
+if(livesLost==0)reward+=100;
+addCoins(reward);
+showResult(true,'YOU ARE THE WINNER',
+'Congratulations'+(save.name?', '+save.name:'')+'!',
+'Level '+round+' Complete!<br>+'+reward+' Coins',
+'Next Level '+(round+1),'next');
+speak('You are the winner! Congratulations!',1.5,0.95,true)}
+function swordColor(){return save.sword=='fire'?'#ff5722':
+save.sword=='electric'?'#00e5ff':'#fff'}
+function addCombo(){let now=Date.now();
+combo=now-comboT<900?combo+1:1;comboT=now;
+comboBar.style.width=Math.min(100,combo*15)+'%'}                                                                                          function startFruit(){mode='fruit';selected='fruit';round=save.fr;score=save.fs;count=save.fc;usePowers();nav('box');title.innerText='🍉 Fruit Slice 3D';paused=false;pauseMenu.style.display='none';game.innerHTML='<canvas id="c" width="340" height="380"></canvas><p>❄️ Barf 🛡️ Dhaal 💛 Sunehra</p>';update();fruits=[];parts=[];fruitLoop();let c=document.getElementById('c');let hit=function(e){if(paused||finished)return;let r=c.getBoundingClientRect(),mx=(e.clientX-r.left)*340/r.width,my=(e.clientY-r.top)*380/r.height;trail.push({x:mx,y:my});if(trail.length>14)trail.shift();fruits.forEach(function(f){if(Math.abs(f.x+25-mx)<50&&Math.abs(f.y-25-my)<50&&!f.cut){f.cut=1;if(f.e=='💣'){f.e='💥';combo=0;comboBar.style.width='0%';if(shield){shield=false;speak('Shield saved you!',1.3,1,true);update()}else{beep(90,.5,'sawtooth',.25);score=Math.max(0,score-20);speak('Oh No!',0.6,1);loseLife(mx,my+80)}}else if(f.e=='❄️'){f.e='💥';freezeUntil=Date.now()+5000;speak('Freeze!',0.5,0.8,true)}else if(f.e=='🛡️'){f.e='💥';shield=true;speak('Shield!',1.2,1,true);update()}else{addCombo();let pts=(combo>=3?30:combo==2?20:10)*(activeDouble?2:1);count++;score+=pts;missionAdd();beep(500+combo*150,.12,'triangle',.2);pop('+'+pts,mx,my+70);if(f.e=='💛'){addCoins(25,mx,my+110);speak('Golden Fruit!',1.5,1.05)}f.e='💥'}if(!finished)update();if(count>=taskOf(round)&&lives>0)done()}})};c.onpointermove=hit;c.onpointerdown=hit}
 function fruitLoop(){clearInterval(timer);let c=document.getElementById('c');if(!c)return;let x=c.getContext('2d');timer=setInterval(function(){if(paused||finished)return;if(combo>0&&Date.now()-comboT>900){combo=0;comboBar.style.width='0%'}let frozen=Date.now()<freezeUntil,slow=(activeSlow?.5:1)*(frozen?.35:1);let spawn=Math.min(.20,.035+round*.012)*slow,speed=Math.min(5,round*.35),bomb=Math.min(.28,.06+round*.015);if(Math.random()<spawn){let r=Math.random(),e=r<bomb?'💣':r<bomb+.03?'💛':r<bomb+.06?'❄️':r<bomb+.09?'🛡️':['🍉','🍎','🍌','🍊','🍓','🍍','⭐'][Math.floor(Math.random()*7)];fruits.push({x:20+Math.random()*280,y:390,vx:-2.5+Math.random()*5,vy:-8.5-speed-Math.random()*3,e:e})}x.clearRect(0,0,340,380);if(frozen){x.fillStyle='#b3e5fc55';x.fillRect(0,0,340,380)}if(trail.length>1){x.strokeStyle=swordColor();x.lineWidth=6;x.lineCap='round';x.beginPath();x.moveTo(trail[0].x,trail[0].y);trail.forEach(function(p){x.lineTo(p.x,p.y)});x.stroke()}fruits.forEach(function(f){f.x+=f.vx*slow;f.y+=f.vy*slow;f.vy+=(.22+round*.012)*slow;x.font='54px Arial';x.fillText(f.e,f.x,f.y);if(f.y>420&&!f.cut&&['💣','❄️','🛡️'].indexOf(f.e)<0&&!f.missed){f.missed=1;combo=0;speak('Missed!',0.7,1);loseLife(f.x,300)}});fruits=fruits.filter(function(f){return f.y<450})},30)}
 function startMouse(){mode='mouse';selected='mouse';round=save.mr;score=save.ms;count=save.mc;usePowers();nav('box');title.innerText='🐭 Mouse Catch 3D';paused=false;pauseMenu.style.display='none';game.innerHTML='<p>🐱 Billi se bacho! 🧀 Paneer 👑 Sunehra</p>';for(let i=0;i<9;i++){let d=document.createElement('div');d.className='hole';d.onclick=function(e){if(paused||finished||!d.innerText||d.innerText=='💫')return;let t=d.innerText;d.innerText='💫';if(t=='🐱'){combo=0;comboBar.style.width='0%';speak('Oh No! Cat!',0.6,1,true);loseLife(e.clientX-40,e.clientY-20);return}addCombo();let pts=t=='👑'?100:t=='⭐'?50:10;count++;score+=pts*(activeDouble?2:1);missionAdd();beep(800,.15,'triangle',.2);pop('+'+pts,e.clientX-40,e.clientY-60);if(t=='🧀'){addCoins(25,e.clientX-40,e.clientY-20);speak('Cheese!',1.4,1.05)}if(t=='👑')speak('Golden Mouse!',1.5,1.05);if(!finished)update();if(count>=taskOf(round))done()};game.appendChild(d)}update();mouseLoop()}
 function mouseLoop(){clearInterval(timer);let speed=Math.max(340,1100-round*70)*(activeSlow?1.6:1);timer=setInterval(function(){if(paused||finished)return;let hs=document.querySelectorAll('.hole');hs.forEach(function(h){h.innerText=''});let n=round>=8?3:round>=4?2:1;for(let i=0;i<n;i++){let r=Math.random();hs[Math.floor(Math.random()*9)].innerText=r<.12?'🐱':r<.17?'🧀':r<.20?'👑':r<.30?'⭐':'🐭'}},speed)}
