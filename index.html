@@ -24,7 +24,7 @@ border-radius:50%;margin:3px;line-height:105px;overflow:hidden}
 background:#ffca28;border-radius:14px;margin:4px;line-height:78px}
 .box{background:#0007;border-radius:14px;padding:11px;margin:8px;font-size:19px}
 .pop{position:fixed;inset:0;background:#000d;display:none;
-padding-top:70px;z-index:9}
+padding-top:60px;z-index:9}
 #count{font-size:90px;font-weight:bold}
 #bar{height:16px;background:#0007;border-radius:10px;
 max-width:340px;margin:6px auto;overflow:hidden}
@@ -34,14 +34,19 @@ max-width:340px;margin:6px auto;overflow:hidden}
 <div id="ready" class="pop"><div class="box" id="readyTxt"></div>
 <div id="count"></div>
 <button class="playBtn" id="playB" onclick="go()">▶ PLAY</button><br>
-<button class="big" onclick="ready.style.display='none';back()">🚪 Exit</button></div>
+<button class="big" onclick="back()">⬅ Peeche</button></div>
+<div id="pausedBox" class="pop">
+<div class="box" style="font-size:34px">⏸ Ruki Hui Hai</div>
+<button class="big" onclick="resume()">▶ Chalao</button><br>
+<button class="big" onclick="restart()">🔄 Dobara Shuru</button><br>
+<button class="big" onclick="back()">⬅ Peeche Menu</button></div>
 <div id="ask" class="pop"><div class="box" id="askTxt"></div>
 <button class="big" onclick="choose(1)">▶ Continue</button><br>
 <button class="big" onclick="choose(0)">🆕 New Game</button><br>
-<button class="big" onclick="ask.style.display='none'">🚪 Exit</button></div>
+<button class="big" onclick="ask.style.display='none'">⬅ Peeche</button></div>
 <div id="won" class="pop"><div class="box" id="wonTxt"></div>
 <button class="big" onclick="nextLv()">⏭ Agla Level</button><br>
-<button class="big" onclick="won.style.display='none';back()">🏠 Menu</button></div>
+<button class="big" onclick="won.style.display='none';back()">⬅ Peeche Menu</button></div>
 <div id="menu">
 <div class="box">Level chuno <select id="sel"></select></div>
 <button class="big" onclick="openGame('fruit')">🍉 Fruit Slice</button>
@@ -54,7 +59,7 @@ max-width:340px;margin:6px auto;overflow:hidden}
 <button onclick="share()">📤 WhatsApp par bhejo</button></div>
 <div id="play" style="display:none">
 <div id="top"><button onclick="pause()" id="pbtn">⏸ Pause</button>
-<button id="xbtn" onclick="back()">❌ Band Karo</button></div>
+<button id="xbtn" onclick="back()">⬅ Peeche</button></div>
 <h2 id="ttl"></h2><div id="how"></div>
 <div class="box" id="scr"></div>
 <div id="bar"><div id="fill"></div></div>
@@ -66,6 +71,17 @@ s.best=s.best||0;s.mute=s.mute||0;
 let lv=1,n=0,pts=0,life=3,tm=null,fr=[],pt=[],trail=[];
 let end=0,paused=1,combo=0,comboT=0,au=null,goal=10,mode='',pending='';
 for(let i=1;i<=20;i++)sel.innerHTML+='<option>'+i+'</option>';
+history.pushState(null,'',location.href);
+window.onpopstate=function(){
+history.pushState(null,'',location.href);
+if(play.style.display!='none'&&ready.style.display!='block')pause();
+else if(ready.style.display=='block')back()};
+document.addEventListener('visibilitychange',function(){
+if(document.hidden){if(play.style.display!='none'&&!end){
+paused=1;upd()}}
+else if(play.style.display!='none'&&!end&&
+ready.style.display!='block'){pausedBox.style.display='block'}});
+window.addEventListener('pagehide',function(){if(mode&&!end)upd()});
 function save(){localStorage.hsk=JSON.stringify(s);show()}
 function show(){info.innerHTML='🪙 Coins: '+s.c+' | ⭐ Best: '+s.best;
 snd.innerText=s.mute?'🔇 Awaz: Off':'🔊 Awaz: On'}
@@ -104,12 +120,14 @@ setTimeout(function(){ready.style.display='none';
 count.innerText='';playB.style.display='block';
 paused=0;pbtn.innerText='⏸ Pause'},500)}},700)}
 function back(){end=1;clearInterval(tm);game.innerHTML='';
-ready.style.display='none';
+ready.style.display='none';pausedBox.style.display='none';
 play.style.display='none';menu.style.display='block';show()}
 function pause(){if(ready.style.display=='block')return;
-paused=!paused;
-pbtn.innerText=paused?'▶ Chalao':'⏸ Pause';
-say(paused?'Paused':"Let's Go!",1.2)}
+paused=1;pausedBox.style.display='block';say('Paused',1.2)}
+function resume(){pausedBox.style.display='none';
+paused=0;say("Let's Go!",1.2)}
+function restart(){pausedBox.style.display='none';
+delete s.sv[mode];save();sel.value=lv;window[mode](0)}
 function daily(){let t=new Date().toDateString();
 if(s.d==t)return alert('Aaj ka inaam mil chuka hai');
 s.d=t;s.c+=100;save();say('Daily Reward!',1.5);alert('+100 Coins!')}
@@ -239,4 +257,4 @@ open[0].innerText='❓';open[1].innerText='❓';
 open=[];lock=0},700)}};
 game.appendChild(d)})}
 show();
-                                 </script>
+</script>
